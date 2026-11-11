@@ -1,12 +1,9 @@
 import joblib
 import pandas as pd
 import numpy as np
-from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import OneHotEncoder
-from sklearn.pipeline import Pipeline
 from lightgbm import LGBMClassifier
 
-def lightGBM_train (
+def lightGBM_declare (
     boosting_type='gbdt',
     num_leaves=31,
     max_depth=-1,
@@ -24,78 +21,54 @@ def lightGBM_train (
     reg_alpha=0,
     reg_lambda=0,
     random_state=42,
-    n_jobs=1
+    n_jobs=1,
+    importance_type='split'
     ):
 
-    df = pd.read_csv("ropdata_updated_preprocessed.csv")
-    
-    # Loại bỏ dữ liệu nhiễu
-    df = df[df["result"] != '2']
-    
-    # Chọn feature và target
-    cat_cols = [
-        "crop ID",
-        "soil_type",
-        "Seedling Stage"
-    ]
-    num_cols = [
-        "MOI",
-        "temp",
-        "humidity"
-    ]
-    features = df[cat_cols + num_cols]
-    target = df["result"].astype(int)
-    
-    preprocessor = ColumnTransformer([
-        (
-            "categorical",
-            OneHotEncoder(handle_unknown="ignore"),
-            cat_cols
-        ),
-        (
-            "numerical",
-            "passthrough",
-            num_cols
-        )
-    ])
+    model = LGBMClassifier(
+        boosting_type=boosting_type,
+        num_leaves=num_leaves,
+        max_depth=max_depth,
+        learning_rate=learning_rate,
+        n_estimators=n_estimators,
+        subsample_for_bin=subsample_for_bin,
+        objective=objective,
+        class_weight=class_weight,
+        min_split_gain=min_split_gain,
+        min_child_weight=min_child_weight,
+        min_child_samples=min_child_samples,
+        subsample=subsample,
+        subsample_freq=subsample_freq,
+        colsample_bytree=colsample_bytree,
+        reg_alpha=reg_alpha,
+        reg_lambda=reg_lambda,
+        random_state=random_state,
+        n_jobs=n_jobs,
+        importance_type=importance_type
+    )
 
-    model = Pipeline([
-        ("preprocessor", preprocessor),
+    return model
 
-        ("classifier", LGBMClassifier(
-            boosting_type=boosting_type,
-            num_leaves=num_leaves,
-            max_depth=max_depth,
-            learning_rate=learning_rate,
-            n_estimators=n_estimators,
-            subsample_for_bin=subsample_for_bin,
-            objective=objective,
-            class_weight=class_weight,
-            min_split_gain=min_split_gain,
-            min_child_weight=min_child_weight,
-            min_child_samples=min_child_samples,
-            subsample=subsample,
-            subsample_freq=subsample_freq,
-            colsample_bytree=colsample_bytree,
-            reg_alpha=reg_alpha,
-            reg_lambda=reg_lambda,
-            random_state=random_state,
-            n_jobs=n_jobs
-        ))
-    ])
+def lightGBM_train (model=lightGBM_declare(), path="cropdata_updated_preprocessed.csv"):
+    df_train = pd.read_csv(path)
+    features = df_train.drop(columns="result")
+    target = df_train["result"]
 
     model.fit(X=features, y=target)
 
-    model_name_input = input("Enter filename to save the model (default = 'lightGBM_model.pkl'): ").strip()
-    if not model_name_input:
-        save_filename = 'light_GBM_model.pkl'
+    model_name = input("Enter filename to save the model (default = 'lightGBM_model.pkl'): ").strip()
+    if not model_name:
+        save_name = 'light_GBM_model.pkl'
     else:
         # Automatically add the .pkl if the user does not enter it
-        save_filename = model_name_input if model_name_input.endswith('.pkl') else f"{model_name_input}.pkl"
+        save_name = model_name if model_name.endswith('.pkl') else f"{model_name}.pkl"
 
     # 5. Save model
-    joblib.dump(model, save_filename)
-    print(f"-> Model successfully saved to '{save_filename}'!")
+    joblib.dump(model, save_name)
+    print(f"-> Model successfully saved to '{save_name}'!")
+
+    return model
 
 if __name__ == '__main__':
+    lightGBM_declare()
     lightGBM_train()
