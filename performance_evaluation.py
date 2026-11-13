@@ -1,6 +1,10 @@
 from lightGBM_train import lightGBM_declare
 import numpy as np
 import pandas as pd
+from lightgbm import LGBMClassifier
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder
 from sklearn.model_selection import StratifiedKFold, cross_validate
 from sklearn.metrics import make_scorer, accuracy_score, precision_score, recall_score, f1_score
 
@@ -22,7 +26,9 @@ def model_evaluation(
     colsample_bytree=1.0,
     reg_alpha=0.0,
     reg_lambda=0.0,
-    importance_type='split'
+    importance_type='split',
+    force_col_wise=False,
+    verbosity=-1
 ):
 
     print(f"----------------------------------------------------------------------------------------------")
@@ -44,12 +50,45 @@ def model_evaluation(
     print(f"reg_alpha = {reg_alpha}")
     print(f"reg_lambda = {reg_lambda}")
     print(f"importance_type = {importance_type}")
+    print(f"force_col_wise = {force_col_wise}")
     
     # k-Fold divide
     # Classify features and target
-    df = pd.read_csv("cropdata_updated_preprocessed.csv")
+    df = pd.read_csv("cropdata_updated.csv")
     features = df.drop(columns="result")
     target = df["result"]
+    # Remove noise of dataset in column "result" (Only 0 and 1 in this column)
+    df = df[df["result"].isin([0, 1])].copy()
+
+    # Classify features and target
+    cat_cols = [
+        "crop ID",
+        "soil_type",
+        "Seedling Stage"
+    ]
+    num_cols = [
+        "MOI",
+        "temp",
+        "humidity"
+    ]
+    feature_names = cat_cols + num_cols
+    features = df[feature_names]
+    target = df["result"].astype(int)
+    preprocessor = ColumnTransformer(
+        transformers=[
+            (
+                "categorical",
+                OneHotEncoder(handle_unknown="ignore"),
+                cat_cols
+            ),
+            (
+                "numerical",
+                "passthrough",
+                num_cols
+            )
+        ]
+    )
+
     # Divide to k fold before evaluating
     k_fold_divide = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
@@ -57,9 +96,7 @@ def model_evaluation(
     # Define metrics to use in evaluation
     scoring_metrics =  {
         'accuracy': make_scorer(
-            accuracy_score,
-            pos_label=1,
-            zero_division=0
+            accuracy_score
         ),
 
         'precision': make_scorer(
@@ -98,27 +135,33 @@ def model_evaluation(
         colsample_bytree=colsample_bytree,
         reg_alpha=reg_alpha,
         reg_lambda=reg_lambda,
-        importance_type=importance_type
+        importance_type=importance_type,
+        force_col_wise=force_col_wise,
+        verbosity=verbosity
     )
-    result = cross_validate(estimator=model,X=features,y=target,cv=k_fold_divide,scoring=scoring_metrics,n_jobs=1)
+    pipe = Pipeline([
+        ("preprocessor", preprocessor),
+        ("classifier", model)
+    ])
+    result = cross_validate(estimator=pipe,X=features,y=target,cv=k_fold_divide,scoring=scoring_metrics,n_jobs=1)
 
     # Change result data to DataFrame
     PE_result = pd.DataFrame({
-        'Metrics': [
-            'Accuracy Mean',
-            'Accuracy Variance',
-            'Precision Mean', 
-            'Precision Variance', 
-            'Recall Mean', 
-            'Recall Variance', 
-            'F1-Score Mean', 
-            'F1-Score Variance',
-            'Training time Mean', 
-            'Training time Variance',
-            'Prediction time Mean', 
-            'Prediction time Variance'
+        'Metrics   |': [
+            'Accuracy Mean   |',
+            'Accuracy Variance   |',
+            'Precision Mean   |', 
+            'Precision Variance   |', 
+            'Recall Mean   |', 
+            'Recall Variance   |', 
+            'F1-Score Mean   |', 
+            'F1-Score Variance   |',
+            'Training time Mean   |', 
+            'Training time Variance   |',
+            'Prediction time Mean   |', 
+            'Prediction time Variance   |'
         ],
-        'Light Gradient-Boosting Machine (lightGBM)': [
+        'Result (lightGBM)': [
             result['test_accuracy'].mean(),
             result['test_accuracy'].var(),
             result['test_precision'].mean(),
@@ -133,6 +176,7 @@ def model_evaluation(
             result['score_time'].var()
         ]
     })
+    PE_result["Result (lightGBM)"] = PE_result["Result (lightGBM)"].map("{:.6f}".format)
     print(PE_result.to_string(index=False))
     print(f"----------------------------------------------------------------------------------------------")
     # Finish Performance evaluating 
@@ -298,6 +342,27 @@ if __name__ == "__main__":
     else:
         importance_type = 'split'
 
+    print("\nPlease choose your boosting_type:")
+    print("  1. Gradient Boosting Decision Tree")
+    print("  2. Dropouts meet Multiple Additive Regression Trees")
+    print("  3. Random Forest")
+    inputChoice = input("Enter your choice (1/2/3, default = 1): ").strip()
+    if inputChoice == '2':
+        boosting_type = 'dart'
+    elif inputChoice == '3':
+        boosting_type = 'rf'
+    else:
+        boosting_type = 'gbdt'
+
+    print("\nPlease choose your force_col_wise:")
+    print("  1. False")
+    print("  2. True")
+    inputChoice = input("Enter your choice (1/2, default = 1): ").strip()
+    if inputChoice == '2':
+        force_col_wise = True
+    else:
+        force_col_wise = False
+
     model_evaluation(
         boosting_type=boosting_type,
         num_leaves=num_leaves,
@@ -314,5 +379,7 @@ if __name__ == "__main__":
         colsample_bytree=colsample_bytree,
         reg_alpha=reg_alpha,
         reg_lambda=reg_lambda,
-        importance_type=importance_type
+        importance_type=importance_type,
+        force_col_wise=force_col_wise,
+        verbosity=1
     )
