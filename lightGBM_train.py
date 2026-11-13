@@ -20,7 +20,9 @@ def lightGBM_declare (
     colsample_bytree=1.0,
     reg_alpha=0.0,
     reg_lambda=0.0,
-    importance_type='split'
+    importance_type='split',
+    force_col_wise=False,
+    verbosity=-1
 ):
 
     model = LGBMClassifier(
@@ -42,7 +44,9 @@ def lightGBM_declare (
         reg_lambda=reg_lambda,
         random_state=42,
         n_jobs=1,
-        importance_type=importance_type
+        importance_type=importance_type,
+        force_col_wise=force_col_wise,
+        verbosity=verbosity
     )
 
     return model
