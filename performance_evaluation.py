@@ -342,18 +342,6 @@ if __name__ == "__main__":
     else:
         importance_type = 'split'
 
-    print("\nPlease choose your boosting_type:")
-    print("  1. Gradient Boosting Decision Tree")
-    print("  2. Dropouts meet Multiple Additive Regression Trees")
-    print("  3. Random Forest")
-    inputChoice = input("Enter your choice (1/2/3, default = 1): ").strip()
-    if inputChoice == '2':
-        boosting_type = 'dart'
-    elif inputChoice == '3':
-        boosting_type = 'rf'
-    else:
-        boosting_type = 'gbdt'
-
     print("\nPlease choose your force_col_wise:")
     print("  1. False")
     print("  2. True")
