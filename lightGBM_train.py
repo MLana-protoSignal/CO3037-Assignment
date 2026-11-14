@@ -66,5 +66,25 @@ def lightGBM_train (model=lightGBM_declare(), path="cropdata_updated_preprocesse
     return model
 
 if __name__ == '__main__':
-    lightGBM_declare()
-    lightGBM_train()
+    model = lightGBM_declare(
+        boosting_type='gbdt',
+        num_leaves=10,
+        max_depth=8,
+        learning_rate=0.03,
+        n_estimators=300,
+        subsample_for_bin=200000,
+        objective=None,
+        class_weight=None,
+        min_split_gain=0.0,
+        min_child_weight=0.001,
+        min_child_samples=30,
+        subsample=0.9,
+        subsample_freq=1,
+        colsample_bytree=0.8,
+        reg_alpha=0.1,
+        reg_lambda=1.0,
+        importance_type='gain',
+        force_col_wise=True,
+        verbosity=-1
+    )
+    lightGBM_train(model=model)
