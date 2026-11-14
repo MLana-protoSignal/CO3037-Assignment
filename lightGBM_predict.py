@@ -54,22 +54,22 @@ def lightGBM_predict (
 if __name__ == '__main__':
     # Only for testing, not use this
     pro = lightGBM_predict(
-        crop_ID="Chilli",
-        soil_type="Clay Soil",
+        crop_ID="Tomato",
+        soil_type="Loam Soil",
         Seedling_Stage="Flowering",
-        MOI=80,
-        temp=25,
-        humidity=90
+        MOI=46,
+        temp=21,
+        humidity=83
     )
     print(f"(0_1): {pro[0]*100:.5f}%")
     print(f"(1_1): {pro[1]*100:.5f}%")
     pro = lightGBM_predict(
-        crop_ID="Carrot",
-        soil_type="Sandy Soil",
-        Seedling_Stage="Vegetative Growth / Root or Tuber Development",
-        MOI=60,
-        temp=36,
-        humidity=70
+        crop_ID="Wheat",
+        soil_type="Alluvial Soil",
+        Seedling_Stage="Fruit/Grain/Bulb Formation",
+        MOI=31,
+        temp=35,
+        humidity=50
     )
     print(f"(0_2): {pro[0]*100:.5f}%")
     print(f"(1_2): {pro[1]*100:.5f}%")
