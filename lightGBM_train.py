@@ -51,19 +51,19 @@ def lightGBM_declare (
 
     return model
 
-def lightGBM_train (model_input=lightGBM_declare(), path="cropdata_updated_preprocessed.csv"):
+def lightGBM_train (model=lightGBM_declare(), path="cropdata_updated_preprocessed.csv"):
     # Read preprocessed data and classify columns
     df_train = pd.read_csv(path)
     features = df_train.drop(columns="result")
     target = df_train["result"]
 
     # Fit model
-    model_output = model_input.fit(X=features, y=target)
+    model.fit(X=features, y=target)
 
     # Save model
-    joblib.dump(model_output, "lightGBM_model.pkl")
+    joblib.dump(model, "lightGBM_model.pkl")
 
-    return model_output
+    return model
 
 if __name__ == '__main__':
     lightGBM_declare()
