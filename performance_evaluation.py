@@ -8,7 +8,6 @@ from sklearn.preprocessing import OneHotEncoder
 from sklearn.model_selection import StratifiedKFold, cross_validate
 from sklearn.metrics import make_scorer, accuracy_score, precision_score, recall_score, f1_score
 
-# k-fold testing to compare 2 models with input parameters
 def model_evaluation(
     boosting_type='gbdt',
     num_leaves=31,
@@ -59,7 +58,6 @@ def model_evaluation(
     target = df["result"]
     # Remove noise of dataset in column "result" (Only 0 and 1 in this column)
     df = df[df["result"].isin([0, 1])].copy()
-
     # Classify features and target
     cat_cols = [
         "crop ID",
@@ -74,6 +72,7 @@ def model_evaluation(
     feature_names = cat_cols + num_cols
     features = df[feature_names]
     target = df["result"].astype(int)
+    # Preprocessing steps
     preprocessor = ColumnTransformer(
         transformers=[
             (
@@ -88,7 +87,6 @@ def model_evaluation(
             )
         ]
     )
-
     # Divide to k fold before evaluating
     k_fold_divide = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
 
@@ -117,7 +115,7 @@ def model_evaluation(
             zero_division=0
         )
     }
-    # Declare model and evaluate performance
+    # Declare model and pipe -> evaluate performance
     model = lightGBM_declare(
         boosting_type=boosting_type,
         num_leaves=num_leaves,
