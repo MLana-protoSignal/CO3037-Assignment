@@ -1,3 +1,4 @@
+import joblib
 import pandas as pd
 import numpy as np
 from sklearn.compose import ColumnTransformer
@@ -25,6 +26,8 @@ def system_preprocessing(path):
     feature_names = cat_cols + num_cols
     features = df[feature_names]
     target = df["result"].astype(int)
+
+    # Preprocessing classification
     preprocessor = ColumnTransformer(
         transformers=[
             (
@@ -40,22 +43,28 @@ def system_preprocessing(path):
         ]
     )
 
-    # Fit and transform all data in feature
-    X_processed = preprocessor.fit_transform(features)
-    feature_names = preprocessor.get_feature_names_out()
-    feature_names = (
-        pd.Index(feature_names)
+    # Fit and transform all data in features
+    features_processed = preprocessor.fit_transform(features)
+    categorical_feature_names = preprocessor.get_feature_names_out()
+    categorical_feature_names = (
+        pd.Index(categorical_feature_names)
         .str.strip()
         .str.replace(r"\s+", "_", regex=True)
     )
 
-    # 8. Chuyển về dạng DataFrame
-    if issparse(X_processed):
-        X_processed = X_processed.toarray()
+    # Save preprocessed data to file .csv
+    if issparse(features_processed):
+        features_processed = features_processed.toarray()
 
-    processed_df = pd.DataFrame(X_processed, columns=feature_names, index=df.index)
+    processed_df = pd.DataFrame(features_processed, columns=categorical_feature_names, index=df.index)
     processed_df["result"] = target
     processed_df.to_csv("cropdata_updated_preprocessed.csv", index=False)
+
+    # Save step and categorical_feature_names to python pickle file
+    joblib.dump({
+        'preprocessor': preprocessor,
+        'feature_names': categorical_feature_names
+    }, 'preprocessor.pkl')
 
 if __name__ == '__main__':
     system_preprocessing("cropdata_updated.csv")
