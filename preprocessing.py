@@ -5,7 +5,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
 from scipy.sparse import issparse
 
-def system_preprocessing(path):
+def system_preprocessing(path="cropdata_updated.csv"):
     # Read data from file *.csv
     df = pd.read_csv(path)
 
@@ -67,4 +67,4 @@ def system_preprocessing(path):
     }, 'preprocessor.pkl')
 
 if __name__ == '__main__':
-    system_preprocessing("cropdata_updated.csv")
+    system_preprocessing()
