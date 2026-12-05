@@ -9,10 +9,10 @@
 #include "../../secrets/espnow_key.h"
 #endif
 
-constexpr uint8_t SENSOR_CHANNEL = 1;
+constexpr uint8_t SENSOR_CHANNEL = 1;//tên kênh wifi dùng chugn 2 sensor
 constexpr char SENSOR_SSID_PREFIX[] = "YoloSub-";
 constexpr uint32_t SENSOR_PROTOCOL = 0x594F4C34;
-constexpr uint8_t SENSOR_REQUEST = 1;
+constexpr uint8_t SENSOR_REQUEST = 1; //gửi yêu cầu đọc độ ẩm từ master
 constexpr uint8_t SENSOR_REPLY = 2;
 constexpr uint8_t SENSOR_PUMP_ON = 3;
 constexpr uint8_t SENSOR_PUMP_OFF = 4;

@@ -18,7 +18,7 @@ static void lcd_show(float moisture, bool ok)
     if (digitalRead(PUMP_PIN) == PUMP_ON)
     {
         lcd.print("Pump: ");
-        lcd.print(pump_duration, 0);
+        lcd.print(pump_duration--, 0);
         lcd.print("s         ");
     }
     else
