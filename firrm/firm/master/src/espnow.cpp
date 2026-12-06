@@ -17,7 +17,7 @@ constexpr size_t MAX_PEERS = 8;
 constexpr size_t MAX_CANDIDATES = 24;
 constexpr uint16_t DEFAULT_POLL_MIN = 30;
 constexpr uint16_t MAX_POLL_MIN = 1440;
-constexpr unsigned long ACTIVE_POLL_MS = 600;
+constexpr unsigned long SENSOR_POLL_MS = 2000;
 constexpr unsigned long SCAN_LIFETIME_MS = 120000;
 
 struct Mac { uint8_t bytes[6]; };
@@ -44,7 +44,6 @@ struct PeerState {
     uint32_t challenge[2];
     unsigned long challengeAt;
     unsigned long pollAt;
-    bool running;
 };
 
 Preferences settings;
@@ -193,10 +192,6 @@ Mac* findPaired(const Mac& mac) {
     return nullptr;
 }
 
-unsigned long pollDelay(size_t index) {
-    return peerState[index].running ? ACTIVE_POLL_MS : pollMinutes[index] * 60000UL;
-}
-
 bool hasChallenge(const PeerState& state) {
     return (state.challenge[0] || state.challenge[1]) &&
            millis() - state.challengeAt <= CHALLENGE_LIFETIME_MS;
@@ -276,10 +271,8 @@ void finishProbe(const Reply* reply, bool authenticated = false) {
                 memcpy(state.challenge, reply->packet.challenge, sizeof(state.challenge));
                 state.challengeAt = millis();
             }
-            size_t index = slot - paired;
-            if (authenticated) state.running = reply->packet.flags & PUMP_RUNNING;
             if (probe.operation != Operation::Prime || rebootDuringPrime) {
-                state.pollAt = millis() + (probe.operation == Operation::Stop ? ACTIVE_POLL_MS : pollDelay(index));
+                state.pollAt = millis() + SENSOR_POLL_MS;
             }
         }
         if (rebootDuringPrime && controlCount && controls[0].operation == Operation::Start &&
@@ -341,7 +334,6 @@ void command(const char* line) {
                     pollMinutes[index] = previous;
                     error = "poll_save_failed";
                 }
-                peerState[index].pollAt = millis();
             }
             pairResult(id, mac, error, "espnow_poll");
             return;
@@ -440,9 +432,7 @@ void espnow_process() {
             auto& state = peerState[slot - paired];
             if (!hasChallenge(state) &&
                 startProbe(request.mac, Operation::Prime, nullptr, min(300UL, request.deadline - millis()))) return;
-            // Poll quickly if an ON command reached the node but its ACK was lost.
-            state.running = true;
-            state.pollAt = millis() + ACTIVE_POLL_MS;
+            state.pollAt = millis() + SENSOR_POLL_MS;
         }
         --controlCount;
         memmove(controls, controls + 1, controlCount * sizeof(Control));
@@ -454,7 +444,7 @@ void espnow_process() {
         size_t index = pollIndex;
         pollIndex = (pollIndex + 1) % MAX_PEERS;
         if (empty(paired[index]) || !elapsed(peerState[index].pollAt)) continue;
-        peerState[index].pollAt = millis() + pollDelay(index);
+        peerState[index].pollAt = millis() + SENSOR_POLL_MS;
         if (startProbe(paired[index], Operation::Poll, nullptr, 250)) return;
     }
 }
