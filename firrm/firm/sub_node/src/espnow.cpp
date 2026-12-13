@@ -11,6 +11,8 @@
 #include "freertos/queue.h"
 
 
+uint8_t ownMac[6];
+
 namespace {
 struct Request {
     uint8_t mac[6];
@@ -19,7 +21,6 @@ struct Request {
 
 QueueHandle_t requests;
 volatile bool ready;
-uint8_t ownMac[6];
 uint32_t boot;
 uint32_t challenge[2];
 uint8_t controller[6];

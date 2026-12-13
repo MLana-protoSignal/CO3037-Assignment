@@ -10,9 +10,10 @@ static void lcd_show(float moisture, bool ok)
         lcd.print("Sensor error!   ");
     } else {
         lcd.setCursor(0, 0);
-        lcd.print("Moisture: ");
+        lcd.print("Mois: ");
         lcd.print(moisture, 1);
         lcd.print("%   ");
+        lcd.print(ownMac[5], HEX);
     }
     lcd.setCursor(0, 1);
     if (digitalRead(PUMP_PIN) == PUMP_ON)
