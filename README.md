@@ -32,6 +32,8 @@ Người dùng tiến hành tạo node và thiết lập luồng xử lý như t
 python test_alarm.py
 ```
 
+---
+
 ### 2. Các kịch bản thử nghiệm
 
 Mục đích chính của các kịch bản là thử nghiệm xem rule chain có hoạt động đúng theo yêu cầu đã đề ra hay không, các kịch bản này bao gồm:
