@@ -1,0 +1,56 @@
+{
+  "entityType" : "WIDGET_TYPE",
+  "entity" : {
+    "id" : {
+      "entityType" : "WIDGET_TYPE",
+      "id" : "205ae5c0-ebd7-11f1-8cb1-23c5ff51d6f6"
+    },
+    "fqn" : "iot_assignment_rpc_controller",
+    "name" : "IoT Assignment RPC Controller",
+    "deprecated" : false,
+    "scada" : false,
+    "descriptor" : {
+      "type" : "rpc",
+      "sizeX" : 4,
+      "sizeY" : 2,
+      "resources" : [ ],
+      "templateHtml" : "<div class=\"duration-panel\">\n\n    <div class=\"header\">\n        <div class=\"title\">RPC PUMP CONTROL</div>\n    </div>\n\n    <div class=\"input-section\" *ngIf=\"secondsControl\">\n\n        <mat-form-field appearance=\"outline\"\n                        class=\"duration-field\">\n\n            <mat-label>Duration</mat-label>\n\n            <input matInput\n                   type=\"number\"\n                   [formControl]=\"secondsControl\"\n                   min=\"0\"\n                   max=\"100000\"\n                   step=\"1\">\n\n            <span matSuffix class=\"unit-suffix\">\n                seconds\n            </span>\n\n            <mat-hint>Range: 0 - 100000 seconds</mat-hint>\n\n        </mat-form-field>\n\n    </div>\n\n    <button mat-raised-button\n            color=\"primary\"\n            class=\"send-button\"\n            (click)=\"sendRPC()\"\n            [disabled]=\"executing\">\n\n        <mat-icon>send</mat-icon>\n        SEND RPC\n\n    </button>\n\n    <div class=\"status-badge\"\n         [ngClass]=\"statusClass\"\n         *ngIf=\"statusText\">\n\n        {{statusText}}\n\n    </div>\n\n    <div class=\"response-panel\"\n         *ngIf=\"responseText\">\n\n        <div class=\"response-title\">Gateway Response</div>\n\n        <div class=\"response-content\">\n            {{responseText}}\n        </div>\n\n    </div>\n\n</div>",
+      "templateCss" : ".duration-panel {\n    width: 100%;\n    height: 100%;\n    box-sizing: border-box;\n    padding: 16px;\n\n    display: flex;\n    flex-direction: column;\n    justify-content: center;\n    gap: 16px;\n\n    font-family: Arial, sans-serif;\n}\n\n.header {\n    display: flex;\n    flex-direction: column;\n    gap: 10px;\n}\n\n.title {\n    font-size: 17px;\n    font-weight: 700;\n    color: #344054;\n}\n\n.device-info {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n\n    color: #1976d2;\n    font-size: 14px;\n    font-weight: 600;\n}\n\n.input-section {\n    display: flex;\n    width: 100%;\n}\n\n.duration-field {\n    width: 100%;\n}\n\n.unit-suffix {\n    margin-right: 8px;\n    color: #667085;\n}\n\n.send-button {\n    width: 100%;\n    height: 44px;\n}\n\n.status-badge {\n    display: inline-block;\n    align-self: flex-start;\n\n    padding: 7px 12px;\n    border-radius: 6px;\n\n    font-size: 13px;\n    font-weight: 600;\n}\n\n.status-idle {\n    background: #f2f4f7;\n    color: #667085;\n}\n\n.status-executing {\n    background: #eff8ff;\n    color: #175cd3;\n}\n\n.status-success {\n    background: #ecfdf3;\n    color: #027a48;\n}\n\n.status-error {\n    background: #fef3f2;\n    color: #b42318;\n}\n\n.response-panel {\n    padding: 12px;\n    border: 1px solid #eaecf0;\n    border-radius: 8px;\n    background: #f9fafb;\n}\n\n.response-title {\n    color: #667085;\n    font-size: 12px;\n    margin-bottom: 6px;\n}\n\n.response-content {\n    font-size: 13px;\n    color: #344054;\n    overflow-wrap: anywhere;\n}",
+      "controllerScript" : "var settings;\n\nself.onInit = function() {\n\n    var scope = self.ctx.$scope;\n\n    var utils = scope.$injector.get(\n        self.ctx.servicesMap.get('utils')\n    );\n\n    settings = utils.deepClone(self.ctx.settings) || {};\n\n    // Input configuration\n    var initialValue = Number(settings.defaultSeconds);\n\n    if (!Number.isInteger(initialValue) ||\n        initialValue < 0 ||\n        initialValue > 100000) {\n        initialValue = 0;\n    }\n\n    scope.secondsControl = scope.fb.control(initialValue);\n\n    scope.executing = false;\n    scope.statusText = \"Ready\";\n    scope.statusClass = \"status-idle\";\n    scope.responseText = \"\";\n\n    // =================================\n    // SEND TWO-WAY RPC\n    // =================================\n\n    scope.sendRPC = function() {\n\n        if (scope.executing) return;\n\n        var rawValue = scope.secondsControl.value;\n\n        if (\n            rawValue === null ||\n            rawValue === undefined ||\n            rawValue === \"\"\n        ) {\n            showError(\"Please enter a value!\");\n            return;\n        }\n\n        var seconds = Number(rawValue);\n\n        if (\n            !Number.isInteger(seconds) ||\n            seconds < 0 ||\n            seconds > 100000\n        ) {\n            showError(\n                \"Value must be an integer from 0 to 100000!\"\n            );\n            return;\n        }\n\n        var method = settings.rpcMethod || \"setPumpTime\";\n        var timeout = Number(settings.rpcTimeout) || 60000;\n\n        var params = {\n            seconds: seconds\n        };\n\n        scope.executing = true;\n        scope.statusText = \"Sending RPC...\";\n        scope.statusClass = \"status-executing\";\n        scope.responseText = \"\";\n\n        self.ctx.detectChanges();\n\n        // Control API automatically uses Target Device\n        self.ctx.controlApi.sendTwoWayCommand(\n            method,\n            params,\n            timeout\n        ).subscribe(\n\n            function(response) {\n\n                scope.executing = false;\n                scope.statusText = \"RPC SUCCESS\";\n                scope.statusClass = \"status-success\";\n\n                scope.responseText =\n                    typeof response === \"string\"\n                        ? response\n                        : JSON.stringify(response);\n\n                self.ctx.controlApi.completedCommand();\n\n                self.ctx.detectChanges();\n            },\n\n            function(error) {\n\n                scope.executing = false;\n                scope.statusText = \"RPC FAILED\";\n                scope.statusClass = \"status-error\";\n\n                scope.responseText =\n                    error && error.error && error.error.message\n                        ? error.error.message\n                        : (error && error.message\n                            ? error.message\n                            : \"Request failed or timed out\");\n\n                self.ctx.detectChanges();\n            }\n        );\n    };\n\n    function showError(message) {\n        scope.statusText = message;\n        scope.statusClass = \"status-error\";\n        self.ctx.detectChanges();\n    }\n\n};\n\nself.typeParameters = function() {\n    return {\n        singleEntity: true,\n        dataKeysOptional: true\n    };\n};",
+      "settingsForm" : [ {
+        "id" : "rpcMethod",
+        "name" : "RPC method",
+        "group" : "RPC Configuration",
+        "type" : "text",
+        "default" : "setDuration",
+        "required" : true
+      }, {
+        "id" : "rpcTimeout",
+        "name" : "RPC timeout (ms)",
+        "group" : "RPC Configuration",
+        "type" : "number",
+        "default" : 10000,
+        "required" : true
+      }, {
+        "id" : "defaultSeconds",
+        "name" : "Default seconds",
+        "group" : "Input",
+        "type" : "number",
+        "default" : 0,
+        "required" : false
+      } ],
+      "dataKeySettingsForm" : [ ],
+      "settingsDirective" : "tb-gpio-control-widget-settings",
+      "defaultConfig" : "{\"targetDeviceAliases\":[],\"showTitle\":true,\"backgroundColor\":\"#fff\",\"color\":\"rgba(0, 0, 0, 0.87)\",\"padding\":\"0px\",\"settings\":{\"parseGpioStatusFunction\":\"return body[pin] === true;\",\"gpioStatusChangeRequest\":{\"method\":\"setGpioStatus\",\"paramsBody\":\"{\\n   \\\"pin\\\": \\\"{$pin}\\\",\\n   \\\"enabled\\\": \\\"{$enabled}\\\"\\n}\"},\"requestTimeout\":500,\"switchPanelBackgroundColor\":\"#b71c1c\",\"gpioStatusRequest\":{\"method\":\"getGpioStatus\",\"paramsBody\":\"{}\"},\"gpioList\":[{\"pin\":1,\"label\":\"GPIO 1\",\"row\":0,\"col\":0,\"_uniqueKey\":0},{\"pin\":2,\"label\":\"GPIO 2\",\"row\":0,\"col\":1,\"_uniqueKey\":1},{\"pin\":3,\"label\":\"GPIO 3\",\"row\":1,\"col\":0,\"_uniqueKey\":2}]},\"title\":\"Basic GPIO Control\"}"
+    },
+    "image" : "tb-image;/api/images/tenant/RPC Pump Control Widget.png",
+    "description" : null,
+    "tags" : null,
+    "externalId" : null,
+    "resources" : null
+  },
+  "relations" : [ ],
+  "attributes" : {
+    "SERVER_SCOPE" : [ ]
+  }
+}
