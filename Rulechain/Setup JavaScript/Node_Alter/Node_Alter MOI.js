@@ -1,1 +1,0 @@
-return (msg.MOI < 40) && !(msg.temperature > 35 || msg.humidity < 40);
