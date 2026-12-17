@@ -40,6 +40,7 @@ Người dùng thực hiện các bước: Edit mode → Chọn state Default (S
  - Trong hệ thống có device profile mang tên "Assignment - IoT project - DeviceProfile" được thiết lập như trong folder DeviceProfile.  
  - Trong hệ thống có widget mang tên "IoT Assignment RPC Controller" được thiết lập như trong folder RPC_widget.  
  - Các thiết bị sử dụng device profile "Assignment - IoT project - DeviceProfile" muốn hiển thị trên dashboard phải được public.  
+
 Sau khi người dùng đã thỏa hết các điều kiện trên, người dùng có thể thực hiện các bước: Dashboards → Add dashboard → Import Dashboard → Kéo thả file iot_assignment_-_dashboard.json vào → Import. Sau khi thực hiện, người dùng sẽ có 1 dashboard như thiết lập thủ công ở trên. Tuy nhiên, việc học hướng dẫn của phần Tạo Dashboard thủ công sẽ giúp người dùng hiểu bản chất và cách thức hoạt động của dashboard.
 
 ---
