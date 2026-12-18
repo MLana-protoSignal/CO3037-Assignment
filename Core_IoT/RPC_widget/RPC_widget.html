@@ -1,0 +1,61 @@
+<div class="duration-panel">
+
+    <div class="header">
+        <div class="title">RPC PUMP CONTROL</div>
+    </div>
+
+    <div class="input-section" *ngIf="secondsControl">
+
+        <mat-form-field appearance="outline"
+                        class="duration-field">
+
+            <mat-label>Duration</mat-label>
+
+            <input matInput
+                   type="number"
+                   [formControl]="secondsControl"
+                   min="0"
+                   max="100000"
+                   step="1">
+
+            <span matSuffix class="unit-suffix">
+                seconds
+            </span>
+
+            <mat-hint>Range: 0 - 100000 seconds</mat-hint>
+
+        </mat-form-field>
+
+    </div>
+
+    <button mat-raised-button
+            color="primary"
+            class="send-button"
+            (click)="sendRPC()"
+            [disabled]="executing">
+
+        <mat-icon>send</mat-icon>
+        SEND RPC
+
+    </button>
+
+    <div class="status-badge"
+         [ngClass]="statusClass"
+         *ngIf="statusText">
+
+        {{statusText}}
+
+    </div>
+
+    <div class="response-panel"
+         *ngIf="responseText">
+
+        <div class="response-title">Gateway Response</div>
+
+        <div class="response-content">
+            {{responseText}}
+        </div>
+
+    </div>
+
+</div>

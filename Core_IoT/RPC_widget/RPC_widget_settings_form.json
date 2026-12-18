@@ -1,0 +1,26 @@
+[
+  {
+    "id": "rpcMethod",
+    "name": "RPC method",
+    "group": "RPC Configuration",
+    "type": "text",
+    "default": "setDuration",
+    "required": true
+  },
+  {
+    "id": "rpcTimeout",
+    "name": "RPC timeout (ms)",
+    "group": "RPC Configuration",
+    "type": "number",
+    "default": 10000,
+    "required": true
+  },
+  {
+    "id": "defaultSeconds",
+    "name": "Default seconds",
+    "group": "Input",
+    "type": "number",
+    "default": 0,
+    "required": false
+  }
+]
