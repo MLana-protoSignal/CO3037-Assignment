@@ -17,7 +17,7 @@ constexpr size_t MAX_PEERS = 8;
 constexpr size_t MAX_CANDIDATES = 24;
 constexpr uint16_t DEFAULT_POLL_MIN = 30;
 constexpr uint16_t MAX_POLL_MIN = 1440;
-constexpr unsigned long SENSOR_POLL_MS = 2000;
+constexpr unsigned long ACTIVE_POLL_MS = 600;
 constexpr unsigned long SCAN_LIFETIME_MS = 120000;
 
 struct Mac { uint8_t bytes[6]; };
@@ -44,6 +44,7 @@ struct PeerState {
     uint32_t challenge[2];
     unsigned long challengeAt;
     unsigned long pollAt;
+    bool running;
 };
 
 Preferences settings;
@@ -192,6 +193,10 @@ Mac* findPaired(const Mac& mac) {
     return nullptr;
 }
 
+unsigned long pollDelay(size_t index) {
+    return peerState[index].running ? ACTIVE_POLL_MS : pollMinutes[index] * 60000UL;
+}
+
 bool hasChallenge(const PeerState& state) {
     return (state.challenge[0] || state.challenge[1]) &&
            millis() - state.challengeAt <= CHALLENGE_LIFETIME_MS;
@@ -250,6 +255,16 @@ void finishProbe(const Reply* reply, bool authenticated = false) {
                 pairResult(probe.id, probe.mac, "peer_limit");
                 return;
             }
+            size_t index = slot - paired;
+            if (pollMinutes[index] != DEFAULT_POLL_MIN) {
+                uint16_t previous = pollMinutes[index];
+                pollMinutes[index] = DEFAULT_POLL_MIN;
+                if (settings.putBytes("poll_minutes", pollMinutes, sizeof(pollMinutes)) != sizeof(pollMinutes)) {
+                    pollMinutes[index] = previous;
+                    pairResult(probe.id, probe.mac, "poll_save_failed");
+                    return;
+                }
+            }
             *slot = probe.mac;
             if (settings.putBytes("peers", paired, sizeof(paired)) != sizeof(paired)) {
                 *slot = {};
@@ -271,8 +286,10 @@ void finishProbe(const Reply* reply, bool authenticated = false) {
                 memcpy(state.challenge, reply->packet.challenge, sizeof(state.challenge));
                 state.challengeAt = millis();
             }
+            size_t index = slot - paired;
+            if (authenticated) state.running = reply->packet.flags & PUMP_RUNNING;
             if (probe.operation != Operation::Prime || rebootDuringPrime) {
-                state.pollAt = millis() + SENSOR_POLL_MS;
+                state.pollAt = millis() + (probe.operation == Operation::Stop ? ACTIVE_POLL_MS : pollDelay(index));
             }
         }
         if (rebootDuringPrime && controlCount && controls[0].operation == Operation::Start &&
@@ -308,6 +325,35 @@ void queueControl(const Control& request) {
     }
 }
 
+void unpair(const char* id, const Mac& mac) {
+    const char* error = nullptr;
+    auto slot = findPaired(mac);
+    if (!ready) {
+        error = "radio_error";
+    } else if (slot) {
+        auto& state = peerState[slot - paired];
+        if (state.running) error = "stop_before_unpairing";
+        for (size_t i = 0; i < controlCount; ++i) {
+            if (equal(controls[i].mac, mac)) error = "master_busy";
+        }
+        if (probe.active && equal(probe.mac, mac) && probe.operation != Operation::Poll) {
+            error = "master_busy";
+        }
+        if (!error) {
+            *slot = {};
+            if (settings.putBytes("peers", paired, sizeof(paired)) != sizeof(paired)) {
+                *slot = mac;
+                error = "peer_save_failed";
+            } else {
+                if (probe.active && equal(probe.mac, mac)) finishProbe(nullptr);
+                state = {};
+            }
+        }
+    }
+    if (!error) candidateCount = 0;
+    pairResult(id, mac, error, "espnow_unpair");
+}
+
 void command(const char* line) {
     char action[16], id[33], address[18] = {}, operation[16], extra;
     unsigned long ttl;
@@ -317,6 +363,10 @@ void command(const char* line) {
     if (fields < 3 || strlen(id) != 32 || ttl == 0 || ttl > 8000) return;
     bool scanning = fields == 3 && strcmp(action, "SCAN_ESPNOW") == 0;
     Mac mac;
+    if (fields == 4 && strcmp(action, "UNPAIR_ESPNOW") == 0 && parseMac(address, mac)) {
+        unpair(id, mac);
+        return;
+    }
     bool pairing = fields == 4 && strcmp(action, "PAIR_ESPNOW") == 0 && parseMac(address, mac);
     if (fields == 6 && strcmp(action, "CTRL_ESPNOW") == 0 && parseMac(address, mac)) {
         if (strcmp(operation, "SET_POLL") == 0) {
@@ -333,6 +383,8 @@ void command(const char* line) {
                     settings.putBytes("poll_minutes", pollMinutes, sizeof(pollMinutes)) != sizeof(pollMinutes)) {
                     pollMinutes[index] = previous;
                     error = "poll_save_failed";
+                } else if (previous != pollMinutes[index]) {
+                    peerState[index].pollAt = millis() + pollDelay(index);
                 }
             }
             pairResult(id, mac, error, "espnow_poll");
@@ -432,7 +484,8 @@ void espnow_process() {
             auto& state = peerState[slot - paired];
             if (!hasChallenge(state) &&
                 startProbe(request.mac, Operation::Prime, nullptr, min(300UL, request.deadline - millis()))) return;
-            state.pollAt = millis() + SENSOR_POLL_MS;
+            state.running = true;
+            state.pollAt = millis() + ACTIVE_POLL_MS;
         }
         --controlCount;
         memmove(controls, controls + 1, controlCount * sizeof(Control));
@@ -444,7 +497,7 @@ void espnow_process() {
         size_t index = pollIndex;
         pollIndex = (pollIndex + 1) % MAX_PEERS;
         if (empty(paired[index]) || !elapsed(peerState[index].pollAt)) continue;
-        peerState[index].pollAt = millis() + SENSOR_POLL_MS;
+        peerState[index].pollAt = millis() + pollDelay(index);
         if (startProbe(paired[index], Operation::Poll, nullptr, 250)) return;
     }
 }
