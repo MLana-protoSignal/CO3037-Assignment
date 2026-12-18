@@ -51,12 +51,11 @@ def test_demo_one_node_and_coreiot_plain_tcp():
     assert c['platforms']['local']['tls'] is False
     assert c['platforms']['thingsboard_cloud']['tls'] is True
 
-def test_coreiot_basic_secrets_created_once(tmp_path,monkeypatch):
+def test_setup_creates_platform_credentials_without_legacy_coreiot_file(tmp_path,monkeypatch):
     monkeypatch.setattr(setup,'ROOT',tmp_path)
     setup.generate()
-    file=tmp_path/'secrets/coreiot-basic.env'
-    assert file.exists()
-    assert 'COREIOT_PASSWORD_NODE_01' in file.read_text()
+    assert not (tmp_path/'secrets/coreiot-basic.env').exists()
+    file=tmp_path/'secrets/platform-tokens.env'
     file.write_text('COREIOT_USERNAME_NODE_01=unchanged\n')
     setup.generate()
     assert file.read_text()=='COREIOT_USERNAME_NODE_01=unchanged\n'
@@ -108,8 +107,8 @@ def test_credentials_routing(monkeypatch):
     if saved is not None: sys.modules['gateway.platform']=saved
 
 
-def test_compose_has_separate_secrets_file():
+def test_compose_uses_platform_secrets_file():
     s=yaml.safe_load(Path('docker-compose.yml').read_text())
     env_files=s['services']['gateway']['env_file']
     assert 'secrets/platform-tokens.env' in env_files
-    assert 'secrets/coreiot-basic.env' in env_files
+    assert 'secrets/coreiot-basic.env' not in env_files

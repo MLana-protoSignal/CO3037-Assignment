@@ -11,6 +11,7 @@ self.onInit = function () {
     master_timeout: 'Master chưa phản hồi trong thời gian chờ.',
     scan_failed: 'Master không quét được kênh ESP-NOW.',
     scan_required: 'Hãy quét lại rồi chọn MAC.',
+    mac_not_found_after_rescan: 'Master không tìm thấy MAC này khi quét lại.',
     peer_timeout: 'Node không phản hồi qua ESP-NOW.',
     peer_limit: 'Danh sách ghép nối của Master đã đầy.',
     peer_save_failed: 'Master không lưu được MAC đã ghép.',

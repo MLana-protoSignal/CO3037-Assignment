@@ -123,13 +123,7 @@ Xem [hướng dẫn ESP-NOW](docs/ESPNOW_DISCOVERY.md) và [kế hoạch kiểm 
 
 Tạo hoặc chọn thiết bị đã bật chế độ Gateway trong CoreIoT và đặt thông tin **MQTT Basic** cho thiết bị đó. Trong `config/gateway.yaml`, kiểm tra `platforms.coreiot.enabled`, `espnow_gateway_enabled`, endpoint MQTT và tên `espnow_device_profile`.
 
-Điền thông tin MQTT của Gateway Device vào mục **MQTT CoreIoT Gateway** trên dashboard local. Nếu cấu hình bằng tệp khi triển khai, dùng ba biến sau trong `secrets/coreiot-basic.env` rồi tạo lại container gateway. Thông tin đã lưu qua dashboard được ưu tiên khi gateway khởi động.
-
-```dotenv
-COREIOT_GATEWAY_USERNAME=<username-cua-gateway>
-COREIOT_GATEWAY_PASSWORD=<password-cua-gateway>
-COREIOT_GATEWAY_CLIENT_ID=<client-id-neu-da-thiet-lap>
-```
+Điền thông tin MQTT của Gateway Device vào mục **MQTT CoreIoT Gateway** trên dashboard local rồi bấm **Lưu và kết nối lại**. Gateway lưu thông tin này trong SQLite trên volume Docker `gateway-data`.
 
 Sau khi gateway kết nối, bấm **Đọc cảm biến** và mở **Latest telemetry** của `ESP32 <MAC>` trên CoreIoT. Nếu thiết bị đã tồn tại với profile `default`, sửa Device Profile trên chính thiết bị đó để giữ lịch sử. [Cấu hình MQTT Basic](docs/COREIOT_MQTT_BASIC.md)
 

@@ -30,7 +30,7 @@ Docker Compose dùng biến `GATEWAY_CONFIG_FILE` trên **host** để bind-moun
 ## 3. Thông tin MQTT Basic Node 1
 
 ```powershell
-notepad .\secrets\coreiot-basic.env
+notepad .\secrets\platform-tokens.env
 ```
 
 Bỏ dấu `#` đầu các dòng thực tế, điền credentials thật:
@@ -116,7 +116,7 @@ Nếu trước đó SQLite đã tích lũy hơn 1.000 bản ghi, Gateway sẽ b�
 ## 7. Thay đổi YAML / credentials lần sau
 
 ```powershell
-# Sau khi lưu config/demo.yaml hoặc secrets/coreiot-basic.env:
+# Sau khi lưu config/demo.yaml hoặc secrets/platform-tokens.env:
 docker compose up -d --force-recreate gateway
 # Nếu thay đổi mã nguồn Python, cần build:
 docker compose up -d --build --force-recreate gateway

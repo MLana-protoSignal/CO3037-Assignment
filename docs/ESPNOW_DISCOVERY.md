@@ -90,13 +90,7 @@ Device Profile được chọn khi nền tảng tạo thiết bị mới. Với 
 
 ### Bật gửi thiết bị ESP-NOW con lên CoreIoT
 
-1. Trên CoreIoT, tạo hoặc dùng lại một Device bật **Is gateway** và cấu hình **MQTT Basic** cho chính Gateway Device. Dùng thông tin xác thực của gateway này trong `secrets/coreiot-basic.env`.
-
-   ```dotenv
-   COREIOT_GATEWAY_USERNAME=your_gateway_username
-   COREIOT_GATEWAY_PASSWORD=your_gateway_password
-   # COREIOT_GATEWAY_CLIENT_ID=your_gateway_client_id
-   ```
+1. Trên CoreIoT, tạo hoặc dùng lại một Device bật **Is gateway** và cấu hình **MQTT Basic** cho chính Gateway Device. Sau khi gateway chạy, nhập thông tin vào **MQTT CoreIoT Gateway** trên dashboard local và bấm **Lưu và kết nối lại**.
 
 2. Trong YAML đang được `.env` chọn, đặt `platforms.coreiot.enabled: true`, `espnow_gateway_enabled: true` và `espnow_device_profile: Irrigation` trong mục `coreiot`. Tạo profile đó trước nếu cần quy tắc, cảnh báo hoặc tham số cụ thể.
 3. Chạy `docker compose up -d --build gateway`. Đợi mẫu mới từ Sub-Node đã ghép, rồi kiểm tra **Entities → Devices → ESP32 <MAC> → Details / Latest telemetry** trên CoreIoT. Demo dùng tên `ESP32 Demo <MAC>`.
@@ -123,11 +117,9 @@ Nếu vùng ESP-NOW bị dừng vì mất mẫu cảm biến, AUTO phục hồi 
 
 Cập nhật widget ThingsBoard bằng `scripts/provision_platform.py --target local --irrigation-widget-only --discovery-widget-only` hoặc widget CoreIoT bằng `scripts/provision_platform.py --target coreiot --url https://app.coreiot.io --irrigation-widget-only`. Smart Irrigation nhắm tới thiết bị theo vùng (ví dụ `Irrigation node_01`) đang kết nối MQTT với gateway. Cần có quyền gửi RPC đến thiết bị trên nền tảng.
 
-Trong widget, nhập email người nhận rồi bấm **Đăng ký**. Gateway lưu địa chỉ và lịch gửi trong SQLite. Báo cáo đầu tiên đến hạn sau 1 giờ. Mỗi kỳ, gateway dùng mẫu hợp lệ mới nhất đã lưu của từng Sub-Node đã ghép nối. Báo cáo ghi thời điểm lấy mẫu theo UTC và đánh dấu node chưa có mẫu. Khi chưa có node ghép nối, gateway bỏ qua kỳ đó. **Hủy nhận** dừng lịch gửi và xóa báo cáo còn trong hàng đợi. Nếu mất kết nối CoreIoT qua nhiều kỳ, gateway giữ bản tổng hợp mới nhất để gửi khi kết nối lại.
+Trong widget, nhập email người nhận rồi bấm **Đăng ký**. Gateway lưu địa chỉ trong SQLite và đính kèm vào bản tin telemetry cảm biến của từng thiết bị `ESP32 <MAC>` trên CoreIoT. Bản tin gồm `temperature`, `humidity`, `MOI`, `pump_time` và `email`. Đọc thủ công thành công cũng gửi kèm địa chỉ hiện tại.
 
-Gateway gửi báo cáo dưới dạng telemetry của **Gateway Device trên CoreIoT**. Trong Rule Chain có sẵn, cho telemetry của Gateway Device đi vào nhánh gửi mail khi `msg.report_type === 'espnow_summary' && !!msg.email`. Dùng `email` làm địa chỉ nhận, `report_body` làm nội dung văn bản, và `node_count` nếu cần số node trong tiêu đề. Có thể dùng `report_id` để loại trùng khi MQTT gửi lại cùng một báo cáo. Nếu Rule Chain có nhánh lập lịch gửi cũ, cập nhật nhánh đó để mỗi bản tin tổng hợp kích hoạt một email.
-
-Telemetry của từng thiết bị ESP-NOW con vẫn có `temperature` (°C), `humidity` (%), `MOI` (%), `pump_time` (số giây của lần bật gần nhất đã được node xác nhận, mặc định 0) và `email`. Trường `email` trong các bản tin cảm biến có giá trị rỗng. Hai số đo từ DHT20 dùng `null` nếu mẫu thiếu dữ liệu.
+Khi bấm **Hủy nhận**, bản tin cảm biến tiếp theo mang `email` rỗng. Trong Rule Chain, lọc telemetry của Sub-Node theo `!!msg.email` và lấy nội dung từ các trường đo của cùng bản tin. Cập nhật nhánh đang lọc `report_type === 'espnow_summary'` vì báo cáo tổng hợp theo lịch đã được bỏ.
 
 ## Giao thức cho discovery
 

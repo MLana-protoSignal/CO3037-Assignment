@@ -7,7 +7,7 @@ from gateway.mqtt import create, mqtt
 from gateway.config import token_key, basic_key
 from gateway.discovery import PRIORITY_RPC
 from gateway.protocol import loads, dumps, new_id, rpc_nonce, is_safety_rpc, pump_seconds, station_mac
-from gateway.reports import METHODS as EMAIL_REPORT_METHODS, REPORT_KIND
+from gateway.reports import METHODS as EMAIL_REPORT_METHODS
 log=logging.getLogger(__name__)
 DEVICE_RPC_TOPIC = 'v1/devices/me/rpc/request/+'
 GATEWAY_RPC_TOPIC = 'v1/gateway/rpc'
@@ -258,12 +258,6 @@ class EspNowGatewayDevice(DeviceClient):
         return method in PRIORITY_RPC
 
     def _publish_row(self, row):
-        if row['kind']==REPORT_KIND:
-            reports=self.core.reports
-            with self.store.lock:
-                if not reports.is_pending(row['id']):
-                    return None
-                return self.c.publish('v1/devices/me/telemetry',row['body'],qos=1,retain=False)
         sample = loads(row['body'])
         name = self._device_name(sample['mac'])
         generation = self.generation
@@ -286,12 +280,13 @@ class EspNowGatewayDevice(DeviceClient):
             self.registered.add(name)
         values=sample['values']
         if self.rpc_topic==GATEWAY_RPC_TOPIC and row['kind']!='rpc_latency':
+            reports = getattr(self.core, 'reports', None)
             values={
                 'temperature': values.get('temperature'),
                 'humidity': values.get('air_humidity'),
                 'MOI': values['soil_moisture'],
                 'pump_time': values.get('pump_time', 0),
-                'email': '',
+                'email': reports.recipient() if reports else '',
             }
         payload = {name: [{'ts': sample['ts'], 'values': values}]}
         if generation != self.generation:

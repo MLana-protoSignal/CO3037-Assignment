@@ -27,17 +27,6 @@ def generate():
         write(env,(''.join(k+'='+secrets.token_urlsafe(32)+'\n' for k in keys)+'GATEWAY_CONFIG_FILE=./config/gateway.yaml\n').encode(),True)
     tokens=ROOT/'secrets/platform-tokens.env'
     if not tokens.exists(): write(tokens,b'# Generated device credentials. Never commit.\n',True)
-    basic=ROOT/'secrets/coreiot-basic.env'
-    if not basic.exists():
-        write(basic,("# CoreIoT MQTT Basic device credentials; edit locally, never commit.\n"
-                     "# COREIOT_USERNAME_NODE_01=\n"
-                     "# COREIOT_PASSWORD_NODE_01=\n"
-                     "# COREIOT_CLIENT_ID_NODE_01=\n"
-                     "# Repeat for each node; client ID optional if not configured on CoreIoT.\n"
-                     "# Optional Gateway Device for automatic ESP-NOW device registration.\n"
-                     "# COREIOT_GATEWAY_USERNAME=\n"
-                     "# COREIOT_GATEWAY_PASSWORD=\n"
-                     "# COREIOT_GATEWAY_CLIENT_ID=\n").encode(),True)
     paths=[tls/x for x in ('ca.crt','server.crt','server.key')]
     if all(p.exists() for p in paths): return
     if any(p.exists() for p in paths): raise RuntimeError('incomplete TLS files: back up then remove all three to regenerate')

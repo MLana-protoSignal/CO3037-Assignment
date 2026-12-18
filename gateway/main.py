@@ -23,7 +23,7 @@ def main():
     core.reports = EmailReports(store)
     platforms=Platforms(cfg,store,core,discovery)
     for s in (signal.SIGINT,signal.SIGTERM): signal.signal(s,lambda *_:done.set())
-    core.initialize(); broker.start(); platforms.start(); ai.start(); last_prune=0; last_tick=0; last_report_tick=0
+    core.initialize(); broker.start(); platforms.start(); ai.start(); last_prune=0; last_tick=0
     try:
         while not done.is_set():
             if overload.is_set():
@@ -48,9 +48,6 @@ def main():
             except (ValueError,TypeError,KeyError,AttributeError): log.warning('bad input',exc_info=True)
             if time.monotonic()-last_tick>.25:
                 core.tick(); last_tick=time.monotonic(); Path('/tmp/gateway-health').touch()
-            if time.monotonic()-last_report_tick>5:
-                core.reports.tick(discovery.destination, discovery.coreiot_destination)
-                last_report_tick=time.monotonic()
             if time.monotonic()-last_prune>3600:
                 store.prune(); last_prune=time.monotonic(); log.info('outbox=%s',store.pending())
     finally:

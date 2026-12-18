@@ -13,7 +13,7 @@ TB_CLOUD_TOKEN_NODE_01="<token-tb-cloud-01>"
 TB_CLOUD_TOKEN_NODE_02="<token-tb-cloud-02>"
 ```
 
-CoreIoT dùng MQTT Basic: lưu `COREIOT_USERNAME_NODE_xx`, `COREIOT_PASSWORD_NODE_xx` và (nếu cần) `COREIOT_CLIENT_ID_NODE_xx` trong `secrets/coreiot-basic.env`, KHÔNG dùng COREIOT_TOKEN. Xem `docs/COREIOT_MQTT_BASIC.md`. Không để placeholder thật. Không trộn chung token. Tên environment theo `token_prefix` và node_id uppercase, ký tự `-` đổi `_`. Restart/recreate gateway nếu tokens đổi. `--devices-only` chỉ làm phần thiết bị/token. Mỗi lần provision mặc định tạo dashboard mới; dùng `--dashboard-id <id>` chỉ khi muốn ghi đè đúng dashboard đang quản lý.
+CoreIoT dùng MQTT Basic: lưu `COREIOT_USERNAME_NODE_xx`, `COREIOT_PASSWORD_NODE_xx` và (nếu cần) `COREIOT_CLIENT_ID_NODE_xx` trong `secrets/platform-tokens.env`, KHÔNG dùng COREIOT_TOKEN. Xem `docs/COREIOT_MQTT_BASIC.md`. Không để placeholder thật. Không trộn chung token. Tên environment theo `token_prefix` và node_id uppercase, ký tự `-` đổi `_`. Restart/recreate gateway nếu tokens đổi. `--devices-only` chỉ làm phần thiết bị/token. Mỗi lần provision mặc định tạo dashboard mới; dùng `--dashboard-id <id>` chỉ khi muốn ghi đè đúng dashboard đang quản lý.
 
 ## 2. Custom widget thủ công
 

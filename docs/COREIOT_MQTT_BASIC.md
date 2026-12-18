@@ -18,7 +18,7 @@ Local ThingsBoard và ThingsBoard Cloud giữ `ACCESS_TOKEN`. Riêng CoreIoT dù
 
 ## Trên Windows
 
-Chạy lại `scripts/setup.ps1`: script sẽ tạo `secrets/coreiot-basic.env` nếu chưa có và **không ghi đè** file đang sử dụng. Thêm cho mỗi zone:
+Chạy lại `scripts/setup.ps1`: script sẽ tạo `secrets/platform-tokens.env` nếu chưa có và **không ghi đè** file đang sử dụng. Thêm cho mỗi zone:
 
 ```dotenv
 COREIOT_USERNAME_NODE_01=my_username_01
