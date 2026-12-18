@@ -31,7 +31,7 @@ def model_evaluation(
 ):
 
     print(f"----------------------------------------------------------------------------------------------")
-    print(f"random_state = 42")
+    print(f"random_state = None")
     print(f"boosting_type = {boosting_type}")
     print(f"num_leaves = {num_leaves}")
     print(f"max_depth = {max_depth}")
@@ -88,7 +88,7 @@ def model_evaluation(
         ]
     )
     # Divide to k fold before evaluating
-    k_fold_divide = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    k_fold_divide = StratifiedKFold(n_splits=5, shuffle=True, random_state=None)
 
     # Start Performance evaluating
     # Define metrics to use in evaluation
