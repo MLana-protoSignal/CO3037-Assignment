@@ -90,7 +90,12 @@ docker compose run --rm -e INSTALL_TB=true -e LOAD_DEMO=false thingsboard-ce
 docker compose up -d thingsboard-ce
 ```
 
-Mở [ThingsBoard Local](http://localhost:8080). Đăng nhập bằng tài khoản quản trị hệ thống để tạo Tenant và Tenant Admin nếu chưa có. Dùng tài khoản Tenant Admin khi script hỏi thông tin đăng nhập.
+### Đăng nhập quản trị hệ thống và tạo Tenant Admin
+
+1. Mở [ThingsBoard Local](http://localhost:8080). Khi khởi tạo cơ sở dữ liệu mới bằng lệnh ở trên, ThingsBoard tự tạo tài khoản **System Administrator** với email `sysadmin@thingsboard.org` và mật khẩu ban đầu `sysadmin`. Nếu hệ thống đã được cài đặt, dùng mật khẩu hiện tại hoặc hỏi người đã cài hệ thống. Đổi mật khẩu mặc định sau lần đăng nhập đầu tiên. [Tài liệu cài đặt ThingsBoard CE](https://thingsboard.io/docs/installation/docker-windows/)
+2. Trong giao diện System Administrator, vào **Tenants → + Add tenant**. Nhập tên tenant, ví dụ `IoT Irrigation`, rồi bấm **Add**. Nếu đã có tenant của dự án thì chọn tenant đó.
+3. Ở hàng của tenant, bấm **Manage tenant admins → + Add user**. Nhập email của tài khoản quản trị bạn muốn dùng, chọn **Display activation link**, rồi bấm **Add**. ThingsBoard sẽ hiện liên kết kích hoạt ngay trên màn hình mà không cần máy chủ gửi mail. [Tài liệu tạo Tenant Admin](https://thingsboard.io/docs/user-guide/multi-tenancy/#create-tenant-administrator)
+4. Sao chép liên kết kích hoạt và mở trong cửa sổ riêng tư để đặt mật khẩu. Đăng nhập ThingsBoard bằng email vừa nhập và mật khẩu vừa đặt. Khi script bên dưới hỏi `Tenant admin email` và mật khẩu, dùng chính tài khoản vừa kích hoạt.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/provision_platform.py --target local --espnow-discovery
