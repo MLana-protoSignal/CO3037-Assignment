@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "cbc3de62-28b1-44f0-b1b7-2e69ac9b5ae3",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\iot-edge-gateway\\.archify\\architecture-iot-edge-gateway-20261210-100715\\candidate.json",
+  "output": "D:\\iot-edge-gateway\\.archify\\architecture-iot-edge-gateway-20261210-100715\\iot-edge-gateway.html",
+  "specification": {
+    "sha256": "7989ba5f4bd2784efc16c38b554edb59ce1e356d8a500559b660e32b96e4a992",
+    "bytes": 3971
+  },
+  "artifact": {
+    "sha256": "ec52c7cb568de19dd10393b76caf6d7c9ac811856079321c5a6a0fa5e0be67df",
+    "bytes": 949406
+  }
+}

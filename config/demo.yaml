@@ -1,0 +1,67 @@
+# SIMULATION ONLY. Never attach physical hardware with this config.
+simulation_only: true
+bridge_timeout_sec: 8
+max_frame_age_sec: 5
+command_ttl_ms: 4000
+ack_timeout_sec: 5
+read_timeout_sec: 10
+read_min_interval_sec: 3
+cloud_interval_sec: 60
+storage:
+  path: /data/gateway.db
+  retention_days: 90
+  outbox_limit_per_destination: 100000
+ai:
+  dataset_path: /app/datasets/cropdata_updated.csv
+  irrigation_label: 1  # assumption; confirm semantics before commissioning
+  cv_folds: 5
+  n_jobs: 2
+  probability_threshold: 0.5
+  min_f1: 0.70
+  min_recall: 0.60
+platforms:
+  local:
+    enabled: true
+    host: thingsboard-ce
+    port: 1883
+    tls: false
+    token_prefix: LOCAL
+    espnow_device_profile: Irrigation
+  coreiot:
+    enabled: true
+    auth_type: mqtt_basic  # per-device username/password (optional client ID)
+    host: app.coreiot.io
+    port: 1883
+    tls: false  # CoreIoT-only plaintext MQTT exception; test environment only
+    token_prefix: COREIOT
+    espnow_gateway_enabled: false
+    espnow_device_profile: Irrigation
+  thingsboard_cloud:
+    enabled: false
+    host: thingsboard.cloud
+    port: 8883
+    tls: true
+    token_prefix: TB_CLOUD
+zones:
+  - node_id: node_01
+    zone_id: zone_01
+    commissioned: true
+    profile:
+      crop ID: Tomato
+      soil_type: Loam Soil
+      Seedling Stage: Flowering
+    sensor_interval_sec: 10
+    offline_timeout_sec: 45
+    sensor_stale_sec: 30
+    target_soil_moisture: 60
+    hard_wet_limit: 75
+    # Example values: calibrate before commissioning physical equipment.
+    irrigation_formula:
+      area_dm2: 25.0
+      depth_dm: 2.0
+      flow_rate_lps: 0.05
+      coefficient: 0.1
+    max_pump_duration_sec: 15
+    min_rest_sec: 10
+    soak_time_sec: 10
+    max_pump_sec_per_hour: 60

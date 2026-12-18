@@ -1,0 +1,11 @@
+**/__pycache__
+.venv
+.env
+secrets
+.git
+.pytest_cache
+datasets
+original_ai
+firmware
+
+.venv-dev

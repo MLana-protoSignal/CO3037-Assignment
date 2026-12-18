@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\iot-edge-gateway\\.archify\\architecture-iot-edge-gateway-20261210-100715\\candidate.json",
+    "sha256": "7989ba5f4bd2784efc16c38b554edb59ce1e356d8a500559b660e32b96e4a992",
+    "bytes": 3971
+  },
+  "artifact": {
+    "path": "D:\\iot-edge-gateway\\.archify\\architecture-iot-edge-gateway-20261210-100715\\iot-edge-gateway.html",
+    "sha256": "ec52c7cb568de19dd10393b76caf6d7c9ac811856079321c5a6a0fa5e0be67df",
+    "bytes": 949406
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "fail"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/browser-check-runtime",
+      "severity": "error",
+      "message": "browser-check could not complete its Chrome inspection.",
+      "subject": {
+        "artifact": "D:\\iot-edge-gateway\\.archify\\architecture-iot-edge-gateway-20261210-100715\\iot-edge-gateway.html"
+      },
+      "evidence": {
+        "reason": "Chrome DevTools write pipe failed: stream closed\nChrome process: still running.\nChrome stderr:\n[2624:10004:1210/100847.390:ERROR:components\\os_crypt\\async\\browser\\os_crypt_win.cc:63] Failed to encrypt: The system cannot find the file specified. (0x2)\r\n[2624:29008:1210/100847.444:ERROR:chrome\\installer\\util\\google_update_settings_win.cc:272] Failed opening key Software\\Google\\Update\\ClientStateMedium\\{8A69D345-D564-463c-AFF1-A69D9E530F96} to set usagestats; result: 5\r\n[2624:16000:1210/100847.532:ERROR:components\\password_manager\\core\\browser\\password_store\\login_database_async_helper.cc:100] Encryption is not available.\r\n[2624:17172:1210/100847.533:ERROR:components\\password_manager\\core\\browser\\password_store\\login_database_async_helper.cc:100] Encryption is not available.\r\n[2624:10004:1210/100847.672:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1042] GPU process exited unexpectedly: exit_code=-1073741790\r\n[2624:26840:1210/100847.673:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:157] Failed to open persistent cache files in directory \"C:\\Users\\ASUS 1\\AppData\\Local\\Temp\\archify-visual-check-profile-ABhmkv\\GPUPersistentCache\\DawnGraphiteCache\\IJJICRHIKXILGDQE2YZMDJ6ISY4OJJCG\", error: 0: The process cannot access the file because it is being used by another process. (0x20)\r\n[2624:10004:1210/100847.719:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1042] GPU process exited unexpectedly: exit_code=-1073741790\r\n[2624:10004:1210/100847.732:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1042] GPU process exited unexpectedly: exit_code=-1073741790\r\n[2624:24388:1210/100847.733:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:157] Failed to open persistent cache files in directory \"C:\\Users\\ASUS 1\\AppData\\Local\\Temp\\archify-visual-check-profile-ABhmkv\\GPUPersistentCache\\DawnGraphiteCache\\IJJICRHIKXILGDQE2YZMDJ6ISY4OJJCG\", error: 0: The process cannot access the file because it is being used by another process. (0x20)\r\n[2624:26660:1210/100847.745:ERROR:services\\device\\public\\cpp\\geolocation\\system_geolocation_source_win.cc:124] Failed to create IAppCapability: Access is denied. (0x80070005)\r\n[2624:10004:1210/100847.746:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1042] GPU process exited unexpectedly: exit_code=-1073741790\r\n[2624:10004:1210/100847.760:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1042] GPU process exited unexpectedly: exit_code=-1073741790\r\n[2624:23932:1210/100847.760:ERROR:components\\viz\\host\\persistent_cache_sandboxed_file_factory.cc:157] Failed to open persistent cache files in directory \"C:\\Users\\ASUS 1\\AppData\\Local\\Temp\\archify-visual-check-profile-ABhmkv\\GPUPersistentCache\\DawnGraphiteCache\\IJJICRHIKXILGDQE2YZMDJ6ISY4OJJCG\", error: 0: The process cannot access the file because it is being used by another process. (0x20)\r\n[2624:10004:1210/100847.765:ERROR:components\\device_event_log\\device_event_log_impl.cc:211] [10:08:47.765] USB: usb_service_win.cc:346 Failed to parse device interface GUID:\r\n[2624:10004:1210/100847.787:ERROR:content\\browser\\gpu\\gpu_process_host.cc:1042] GPU process exited unexpectedly: exit_code=-1073741790\r\n[2624:10004:1210/100847.787:FATAL:content\\browser\\gpu\\gpu_data_manager_impl_private.cc:385] GPU process isn't usable. Goodbye.\nChrome transport: Node v24.22.3, libuv 1.52.1, win32; pid=2624, exitCode=null, signalCode=null.\nChrome read pipe: readable=true, ended=false, destroyed=false, receivedBytes=840, messages=4, bufferedBytes=0.\nChrome write pipe: writable=false, ended=true, destroyed=true, completedWrites=4, writtenBytes=332, bufferedBytes=0."
+      },
+      "supportedFixes": [
+        "resolve the reported Chrome inspection error, then rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\iot-edge-gateway\\.archify\\architecture-iot-edge-gateway-20261210-100715\\iot-edge-gateway.finalize.json",
+    "summaryReceipt": "D:\\iot-edge-gateway\\.archify\\architecture-iot-edge-gateway-20261210-100715\\iot-edge-gateway.finalize-summary.json",
+    "browserCheckReceipt": "D:\\iot-edge-gateway\\.archify\\architecture-iot-edge-gateway-20261210-100715\\iot-edge-gateway.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5992,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}
