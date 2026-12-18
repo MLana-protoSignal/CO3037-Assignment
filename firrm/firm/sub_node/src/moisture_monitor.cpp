@@ -13,7 +13,7 @@ static void lcd_show(float moisture, bool ok)
         lcd.print("Mois: ");
         lcd.print(moisture, 1);
         lcd.print("%   ");
-        lcd.print(ownMac[5], HEX);
+        lcd.print(ownMac[5],HEX);
     }
     lcd.setCursor(0, 1);
     if (digitalRead(PUMP_PIN) == PUMP_ON)
@@ -21,11 +21,13 @@ static void lcd_show(float moisture, bool ok)
         lcd.print("Pump: ");
         pump_duration--;
         lcd.print((long)pump_duration, 0);
-        lcd.print("s   ");
+        lcd.print("s ");
+        //Serial.print("Pump: ON ");
     }
     else
     {
-        lcd.print("Pump: OFF       ");
+        lcd.print("Pump: OFF   ");
+        //Serial.print("Pump: OFF ");
     }
 }
 
@@ -55,6 +57,13 @@ void moisture_monitor(void *pvParameters){
             moisture = -1.0f;
         }
         glob_moisture = moisture;
+        //serial
+        // Serial.print("ADC: ");
+        // Serial.print(ADCValue);
+        // Serial.print("  Moisture: ");
+        // Serial.print(moisture);
+        // Serial.println("%");
+        //------
         espnow_set_moisture(moisture);
         lcd_show(glob_moisture, ok);// nhớ chỉnh lại thành % thay vì ADC
         vTaskDelay(pdMS_TO_TICKS(1000));

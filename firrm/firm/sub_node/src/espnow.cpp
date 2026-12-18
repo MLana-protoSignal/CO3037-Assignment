@@ -10,8 +10,8 @@
 #include <cmath>
 #include "freertos/queue.h"
 
-
 uint8_t ownMac[6];
+
 
 namespace {
 struct Request {
@@ -106,7 +106,7 @@ void espnow_init() {
     if (!WiFi.mode(WIFI_AP_STA)) return;
     const uint8_t empty[6] = {};
     if (esp_read_mac(ownMac, ESP_MAC_WIFI_STA) != ESP_OK || memcmp(ownMac, empty, sizeof(ownMac)) == 0) {
-        Serial.println("Cannot read Sub-Node STA MAC");
+        //Serial.println("Cannot read Sub-Node STA MAC");
         return;
     }
     char name[sizeof(SENSOR_SSID_PREFIX) + 17];
@@ -116,7 +116,7 @@ void espnow_init() {
     requests = xQueueCreate(8, sizeof(Request));
     boot = esp_random();
     ready = requests && esp_now_init() == ESP_OK && esp_now_register_recv_cb(onReceive) == ESP_OK;
-    Serial.printf("%s on channel %u\n", name, SENSOR_CHANNEL);
+    //Serial.printf("%s on channel %u\n", name, SENSOR_CHANNEL);
 }
 
 void espnow_set_moisture(float soilMoisture) {
@@ -131,6 +131,10 @@ void espnow_process() {
     if (pumpRunning && (soil < 0 || esp_timer_get_time()>=pumpDeadline)) pumpOff();
     Request request;
     if (!ready || xQueueReceive(requests, &request, 0) != pdTRUE) return;
+    //Serial
+    //Serial.printf("[ESP-NOW] Da nhan goi, type=%u\n",
+    //static_cast<unsigned>(request.packet.type));
+    //-----
     bool authenticated = authenticatedPacket(request.packet, request.mac, ownMac);
     if (!authenticated && request.packet.type != SENSOR_REQUEST) return;
     bool accepted = handle(request, authenticated, soil);
@@ -150,8 +154,15 @@ void espnow_process() {
         memcpy(reply.challenge, challenge, sizeof(challenge));
         signPacket(reply, ownMac, request.mac);
     }
-    esp_now_send(request.mac, reinterpret_cast<const uint8_t*>(&reply), sizeof(reply));
+    //esp_now_send(request.mac, reinterpret_cast<const uint8_t*>(&reply), sizeof(reply));
+    esp_err_t result = esp_now_send(request.mac, reinterpret_cast<const uint8_t*>(&reply), sizeof(reply));
+
+    // if (result == ESP_OK) {
+    //     Serial.println("[ESP-NOW] Da yeu cau gui goi phan hoi");
+    // } else {
+    //     Serial.printf("[ESP-NOW] Loi khi gui: %d\n", static_cast<int>(result));
+    // }
     // Allow the Wi-Fi task to transmit before releasing its temporary peer entry.
     vTaskDelay(pdMS_TO_TICKS(30));
-    esp_now_del_peer(request.mac);
+    esp_now_del_peer(request.mac); 
 }

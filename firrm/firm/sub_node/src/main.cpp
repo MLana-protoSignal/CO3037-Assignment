@@ -41,7 +41,7 @@ void led_blinky(void *pvParameters) {
 
 void setup() {
   // Mã khởi tạo, chạy một lần để tạo các tác vụ
-  // Serial.begin(115200);
+  Serial.begin(115200);
   espnow_init();
   digitalWrite(PUMP_PIN,LOW);
 
