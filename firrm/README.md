@@ -1,12 +1,10 @@
-Hướng dẫn tạo device profile
-I. Tạo device profile thủ công
-Điều kiện tiên quyết cần phải có trước khi tạo Device Profile:
+Hướng dẫn nạp code sub_node, main_node
+I. Nạp code cho sub_node
 
-Trong hệ thống có rule chain mang tên "Assignment - IoT project - RuleChain" được thiết lập như trong folder Rulechain.
-Người dùng thực hiện các bước: Profiles → Device profiles → Add device profile → Create new device profile → Đặt tên "Assignment - IoT project - DeviceProfile" và chọn rule chain "Assignment - IoT project - RuleChain" → Next: Transport configuration → Transport type chọn MQTT → Add. Người dùng có thể tham khảo cấu hình đi kèm trong folder này để có thể thiết kế device profile phù hợp.
+Mở VS code tại đường dẫn của thư mục sub_node hiện tại 
+Người dùng thực hiện các bước: Visual Studio Code → Khởi động PlatformIO → Kết nối sub_node qua cổng USB → Build → Upload code vào sub_node. Người dùng có thể thấy lần lượt độ ẩm đất, trạng thái bơm và 2 số cuối của địa chỉ MAC hiển thị trên LCD.
 
-II. Tạo device profile tự động
-Điều kiện tiên quyết cần phải có trước khi tạo Device Profile:
+II. Nạp code cho main_node(master)
 
-Trong hệ thống có rule chain mang tên "Assignment - IoT project - RuleChain" được thiết lập như trong folder Rulechain.
-Sau khi người dùng đã thỏa hết các điều kiện trên, người dùng có thể thực hiện các bước: Profiles → Device profiles → Add device profile → Import device profile → Kéo thả file assignment_-iot_project-_deviceprofile.json vào → Import. Sau khi thực hiện, người dùng sẽ có 1 device profile như thiết lập thủ công ở trên. Tuy nhiên, việc đọc hướng dẫn của phần Tạo device profile thủ công sẽ giúp người dùng hiểu bản chất và cách thức hoạt động của device profile.
+Mở VS code tại đường dẫn của thư mục main_node(master) hiện tại 
+Người dùng thực hiện các bước: Visual Studio Code → Khởi động PlatformIO → Kết nối main_node qua cổng USB → Build → Upload code vào main_node. Người dùng có thể thấy lần lượt độ ẩm không khí, nhiệt độ hiển thị trên LCD.

@@ -14,6 +14,7 @@ static void lcd_show(float moisture, bool ok)
         lcd.print(moisture, 1);
         lcd.print("%   ");
         lcd.print(ownMac[5],HEX);
+        lcd.print("    ");
     }
     lcd.setCursor(0, 1);
     if (digitalRead(PUMP_PIN) == PUMP_ON)
