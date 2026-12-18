@@ -1,0 +1,8 @@
+user gateway
+topic read iot/bridge/status
+topic read iot/bridge/frame
+topic write iot/bridge/command
+user bridge
+topic write iot/bridge/status
+topic write iot/bridge/frame
+topic read iot/bridge/command

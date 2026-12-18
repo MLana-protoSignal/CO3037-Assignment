@@ -1,0 +1,96 @@
+<div class="ig-panel" *ngIf="candidates">
+  <h2>Thiết bị ESP-NOW</h2>
+  <p>{{simulation ? 'Master mô phỏng' : 'Master'}} · {{bridgeOnline ? 'Đã kết nối gateway' : 'Chưa kết nối gateway'}}</p>
+  <div class="ig-actions">
+    <button (click)="scan()" [disabled]="busy">Tìm node</button>
+    <button (click)="refresh()" [disabled]="busy">Cập nhật trạng thái</button>
+  </div>
+  <p *ngIf="!candidates.length">Bấm Tìm node để lấy danh sách MAC đang ở gần Master.</p>
+  <div class="ig-actions" *ngIf="candidates.length">
+    <label>MAC của Sub-Node
+      <select [(ngModel)]="selectedMac">
+        <option value="">Chọn MAC</option>
+        <option *ngFor="let peer of candidates" [value]="peer.mac">{{peer.mac}} · {{peer.rssi}} dBm</option>
+      </select>
+    </label>
+    <button (click)="pair()" [disabled]="busy || !selectedMac">Ghép nối</button>
+  </div>
+  <p class="ig-message" role="status">{{message}}</p>
+  <h3>Node đã ghép</h3>
+  <p *ngIf="!peers.length">Chưa có node nào được ghép.</p>
+  <section class="ig-peer" *ngFor="let peer of peers; trackBy: trackPeer">
+    <h4>{{simulation ? 'ESP32 Demo ' : 'ESP32 '}}{{peer.mac}}</h4>
+    <div class="ig-metrics">
+      <div>Độ ẩm đất <b>{{peer.soil_moisture == null ? '—' : peer.soil_moisture + ' %'}}</b></div>
+      <div>Nhiệt độ Master <b>{{peer.temperature == null ? '—' : peer.temperature + ' °C'}}</b></div>
+      <div>Độ ẩm không khí Master <b>{{peer.air_humidity == null ? '—' : peer.air_humidity + ' %'}}</b></div>
+    </div>
+    <p>{{peer.sample_ts ? sampleTime(peer.sample_ts) : 'Đang chờ mẫu cảm biến'}}</p>
+    <div class="ig-actions">
+      <button (click)="hideCard(peer.mac)" [disabled]="busy">Xóa ô khỏi dashboard</button>
+      <button (click)="unpairNode(peer.mac)" [disabled]="busy || !bridgeOnline || (peer.node_id && (!peer.pump_state_known || peer.pump_state || peer.command_pending))">Hủy ghép nối</button>
+    </div>
+    <div class="ig-actions">
+      <label>Chu kỳ đọc và cập nhật số đo (phút) <input type="number" min="1" max="1440" step="1" [(ngModel)]="intervals[peer.mac]"></label>
+      <button (click)="saveInterval(peer.mac)" [disabled]="!canSaveInterval(peer.mac)">Lưu chu kỳ</button>
+      <span>Đang dùng {{peer.interval_min}} phút</span>
+    </div>
+    <p *ngIf="!peer.node_id">Cần gán MAC này vào một vùng tưới để điều khiển bơm.</p>
+    <div *ngIf="peer.node_id">
+      <p>Tưới tự động theo ML · Bơm <b>{{peer.pump_state_known ? (peer.pump_state ? 'ON' : 'OFF') : 'Chưa xác nhận'}}</b>
+        <span *ngIf="peer.pump_source"> · {{peer.pump_source === 'ai' ? 'Lệnh ML' : 'Lệnh thủ công'}}</span>
+      </p>
+      <p *ngIf="peer.command_pending">Đang chờ Sub-Node xác nhận lệnh.</p>
+      <p *ngIf="peer.pump_time">Lần bật đã xác nhận gần nhất: {{peer.pump_time}} giây</p>
+      <p *ngIf="peer.pump_latency_ms != null">Độ trễ gửi thời gian bơm gần nhất <b>{{peer.pump_latency_ms}} ms</b></p>
+      <p *ngIf="peer.read_latency_ms != null">Độ trễ yêu cầu đọc cảm biến gần nhất <b>{{peer.read_latency_ms}} ms</b></p>
+      <p *ngIf="peer.ai_probability >= 0 && peer.sensor_fresh">
+        Thời gian tưới đề xuất <b>{{peer.irrigation_calculated_sec | number:'1.0-2'}} giây</b>
+      </p>
+      <p *ngIf="!peer.commissioned">Vùng chưa được cho phép chạy bơm.</p>
+      <p *ngIf="peer.radio_authenticated === false">Chưa xác thực được Sub-Node.</p>
+      <p *ngIf="peer.fault && peer.fault !== 'NONE'" class="ig-warning">{{peer.fault}}</p>
+      <p *ngIf="aiDetail(peer) as detail" class="ig-warning">Chi tiết AI: {{detail}}</p>
+      <div class="ig-actions">
+        <button (click)="setZone('readEspNowSensors', peer.mac)" [disabled]="busy || !bridgeOnline">Đọc cảm biến</button>
+        <label>Giây tưới <input type="number" min="1" [max]="peer.max_timed_pump_duration_sec" step="1" [(ngModel)]="durations[peer.mac]"></label>
+        <button (click)="startPump(peer)" [disabled]="!canStart(peer)">Bật bơm</button>
+        <button (click)="setZone('stopEspNow', peer.mac)" class="ig-stop">Dừng bơm</button>
+        <button (click)="setZone('emergencyStopEspNow', peer.mac)" class="ig-stop">Dừng khẩn</button>
+        <button (click)="setZone('resetEspNowSafety', peer.mac)" [disabled]="busy || !peer.node_online || !peer.pump_state_known || peer.pump_state || peer.command_pending">Xóa lỗi (OFF)</button>
+      </div>
+      <h4>Hồ sơ cây trồng</h4>
+      <div class="ig-actions">
+        <button (click)="loadPlantProfile(peer.mac)" [disabled]="busy">Nạp cấu hình</button>
+        <ng-container *ngIf="plantProfiles[peer.mac] as plant">
+          <span *ngIf="!plant.crops.length">Chưa có tổ hợp từ mô hình. Nạp lại khi mô hình sẵn sàng.</span>
+          <label>Cây <select [ngModel]="plant.values['crop ID']" (ngModelChange)="plant.values['crop ID'] = $event; filterPlantOptions(plant)" [disabled]="!plant.crops.length">
+            <option value="">Chọn cây</option><option *ngFor="let value of plant.crops" [value]="value">{{value}}</option>
+          </select></label>
+          <label>Loại đất <select [ngModel]="plant.values.soil_type" (ngModelChange)="plant.values.soil_type = $event; filterPlantOptions(plant)" [disabled]="!plant.soils.length">
+            <option value="">Chọn loại đất</option><option *ngFor="let value of plant.soils" [value]="value">{{value}}</option>
+          </select></label>
+          <label>Giai đoạn <select [(ngModel)]="plant.values['Seedling Stage']" [disabled]="!plant.stages.length">
+            <option value="">Chọn giai đoạn</option><option *ngFor="let value of plant.stages" [value]="value">{{value}}</option>
+          </select></label>
+          <button (click)="savePlantProfile(peer.mac)" [disabled]="busy || peer.ai_status !== 'READY' || !plant.values['Seedling Stage']">Lưu cấu hình (OFF)</button>
+        </ng-container>
+      </div>
+    </div>
+  </section>
+  <h3>MQTT CoreIoT Gateway</h3>
+  <div class="ig-actions">
+    <label>Client ID <input type="text" maxlength="512" [(ngModel)]="mqtt.client_id"></label>
+    <label>Username <input type="text" maxlength="512" [(ngModel)]="mqtt.username"></label>
+    <label>Password <input type="password" maxlength="512" autocomplete="new-password" [(ngModel)]="mqtt.password"></label>
+    <button (click)="saveMqtt()" [disabled]="busy || !mqtt.username || !mqtt.password">Lưu và kết nối lại</button>
+  </div>
+  <h3>Báo cáo qua email</h3>
+  <p *ngIf="report">{{report.email ? 'Địa chỉ nhận: ' + report.email : 'Chưa đăng ký nhận báo cáo'}}</p>
+  <div class="ig-actions">
+    <label>Email nhận <input type="email" [(ngModel)]="reportEmail"></label>
+    <button (click)="emailReport('getEmailReport')" [disabled]="busy">Xem đăng ký</button>
+    <button (click)="emailReport('setEmailReport')" [disabled]="busy || !reportEmail">Đăng ký</button>
+    <button (click)="emailReport('cancelEmailReport')" [disabled]="busy">Hủy nhận</button>
+  </div>
+</div>

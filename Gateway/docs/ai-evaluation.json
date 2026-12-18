@@ -1,0 +1,55 @@
+{
+  "ai_status": "READY",
+  "ai_model": "LightGBM",
+  "ai_samples": 15161,
+  "ai_binary_samples": 15289,
+  "ai_total_samples": 16411,
+  "ai_dataset_sha256": "4d87ab7b0ad11abe6589c011402e3499340e7e76156e67b90a3782bebd5900ca",
+  "ai_trained_at": 1795322539416,
+  "ai_accuracy": 0.997691401618259,
+  "ai_precision": 0.9945736286551947,
+  "ai_recall": 0.999839357429719,
+  "ai_f1": 0.9971981065497788,
+  "categories": {
+    "crop ID": [
+      "Carrot",
+      "Chilli",
+      "Potato",
+      "Tomato",
+      "Wheat"
+    ],
+    "soil_type": [
+      "Alluvial Soil",
+      "Black Soil",
+      "Chalky Soil",
+      "Clay Soil",
+      "Loam Soil",
+      "Red Soil",
+      "Sandy Soil"
+    ],
+    "Seedling Stage": [
+      "Flowering",
+      "Fruit/Grain/Bulb Formation",
+      "Germination",
+      "Harvest",
+      "Maturation",
+      "Pollination",
+      "Seedling Stage",
+      "Vegetative Growth / Root or Tuber Development"
+    ]
+  },
+  "ranges": {
+    "MOI": [
+      1.0,
+      100.0
+    ],
+    "temp": [
+      13.0,
+      46.0
+    ],
+    "humidity": [
+      15.0,
+      91.0
+    ]
+  }
+}

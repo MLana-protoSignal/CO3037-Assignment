@@ -1,0 +1,127 @@
+{
+  "title": "Intelligent Local IoT Gateway (Widget Hotfix 2)",
+  "configuration": {
+    "description": "Irrigation multi-zone dashboard; native charts added via UI",
+    "widgets": {
+      "8d641e88-a7f1-4413-9018-db7c026dfe20": {
+        "id": "8d641e88-a7f1-4413-9018-db7c026dfe20",
+        "typeFullFqn": "tenant.irrigation_control_v11_hotfix2",
+        "type": "rpc",
+        "sizeX": 24,
+        "sizeY": 18,
+        "row": 0,
+        "col": 0,
+        "config": {
+          "title": "node_01",
+          "showTitle": false,
+          "enableFullscreen": true,
+          "padding": "0px",
+          "targetDevice": {
+            "type": "entity",
+            "entityAliasId": "21b0c841-e027-4b1b-9687-c0b1bb97d3bd"
+          },
+          "datasources": [],
+          "settings": {
+            "nodeName": "node_01",
+            "localAdmin": true
+          },
+          "actions": {}
+        }
+      },
+      "2e70dabc-388f-4dd5-b5c7-757c9a119ce0": {
+        "id": "2e70dabc-388f-4dd5-b5c7-757c9a119ce0",
+        "typeFullFqn": "tenant.irrigation_control_v11_hotfix2",
+        "type": "rpc",
+        "sizeX": 24,
+        "sizeY": 18,
+        "row": 18,
+        "col": 0,
+        "config": {
+          "title": "node_02",
+          "showTitle": false,
+          "enableFullscreen": true,
+          "padding": "0px",
+          "targetDevice": {
+            "type": "entity",
+            "entityAliasId": "02b8ad45-ec38-4c6e-8b3a-527f3972be23"
+          },
+          "datasources": [],
+          "settings": {
+            "nodeName": "node_02",
+            "localAdmin": true
+          },
+          "actions": {}
+        }
+      }
+    },
+    "entityAliases": {
+      "21b0c841-e027-4b1b-9687-c0b1bb97d3bd": {
+        "id": "21b0c841-e027-4b1b-9687-c0b1bb97d3bd",
+        "alias": "node_01",
+        "filter": {
+          "type": "singleEntity",
+          "singleEntity": {
+            "entityType": "DEVICE",
+            "id": "00000000-0000-4000-8000-000000000001"
+          }
+        }
+      },
+      "02b8ad45-ec38-4c6e-8b3a-527f3972be23": {
+        "id": "02b8ad45-ec38-4c6e-8b3a-527f3972be23",
+        "alias": "node_02",
+        "filter": {
+          "type": "singleEntity",
+          "singleEntity": {
+            "entityType": "DEVICE",
+            "id": "00000000-0000-4000-8000-000000000002"
+          }
+        }
+      }
+    },
+    "filters": {},
+    "states": {
+      "default": {
+        "name": "Irrigation",
+        "root": true,
+        "layouts": {
+          "main": {
+            "widgets": {
+              "8d641e88-a7f1-4413-9018-db7c026dfe20": {
+                "sizeX": 24,
+                "sizeY": 18,
+                "row": 0,
+                "col": 0
+              },
+              "2e70dabc-388f-4dd5-b5c7-757c9a119ce0": {
+                "sizeX": 24,
+                "sizeY": 18,
+                "row": 18,
+                "col": 0
+              }
+            },
+            "gridSettings": {
+              "columns": 24,
+              "margin": 8,
+              "backgroundColor": "#f3f5f3"
+            }
+          }
+        }
+      }
+    },
+    "settings": {
+      "stateControllerId": "entity",
+      "showTitle": true,
+      "showDashboardsSelect": true,
+      "showEntitiesSelect": true
+    },
+    "timewindow": {
+      "realtime": {
+        "timewindowMs": 3600000
+      },
+      "aggregation": {
+        "type": "NONE",
+        "limit": 1000
+      }
+    }
+  }
+}

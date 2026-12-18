@@ -1,0 +1,70 @@
+<p *ngIf="!status || !formula">Đang khởi tạo giao diện…</p>
+<div class="ig-panel" *ngIf="status && formula">
+  <h2>Smart Irrigation • {{node}}</h2>
+  <div class="ig-metrics">
+    <div>Nhiệt độ <b>{{readings?.temperature == null ? '—' : readings?.temperature + ' °C'}}</b></div>
+    <div>Độ ẩm khí <b>{{readings?.air_humidity == null ? '—' : readings?.air_humidity + ' %'}}</b></div>
+    <div>Độ ẩm đất <b>{{readings?.soil_moisture == null ? '—' : readings?.soil_moisture + ' %'}}</b></div>
+  </div>
+  <p>Đo lúc: {{sampleTime}} · {{(status?.display_sample ? readings?.fresh : status?.sensor_fresh) ? 'Mới' : 'Cũ/không có dữ liệu'}}</p>
+  <p *ngIf="status?.display_sample?.authenticated === false" class="ig-warning">Mẫu radio chưa xác thực · chỉ hiển thị</p>
+  <p>Node: {{status?.node_online ? 'ONLINE' : 'OFFLINE / UNKNOWN'}} · Bơm: <b>{{status?.pump_state_known ? (status?.pump_state ? 'ON' : 'OFF') : 'UNKNOWN'}}</b> · Mode: <b>{{status?.mode || 'UNKNOWN'}}</b> · {{status?.command_pending ? ('Đợi ACK: ' + status?.pending_action) : ''}}</p>
+  <p>MQTT local link: {{status?.bridge_online ? 'ONLINE' : 'OFFLINE'}} · Local TB: {{status?.platform_local_connected ? 'ONLINE' : 'OFF/UNKNOWN'}} · CoreIoT: {{status?.platform_coreiot_connected ? 'ONLINE' : 'OFF/UNKNOWN'}} · TB Cloud: {{status?.platform_thingsboard_cloud_connected ? 'ONLINE' : 'OFF/UNKNOWN'}}</p>
+  <p class="ig-warning">{{status?.fault !== 'NONE' ? status?.fault : ''}} {{status?.emergency_stop ? 'E-STOP LOCKED' : ''}} {{status?.commissioned === false ? 'Chưa commissioning' : ''}}</p>
+  <div class="ig-actions">
+    <button (click)="run('readSensors')" [disabled]="busy">Read Sensors Now</button>
+    <button (click)="run('readAllSensors')" [disabled]="busy">Read All Sensors</button>
+    <button (click)="refresh()" [disabled]="busy">Refresh status</button>
+    <button *ngIf="!status?.always_auto" (click)="run('setMode',{mode:'AUTO'})" [disabled]="busy">AUTO</button>
+    <button *ngIf="!status?.always_auto" (click)="run('setMode',{mode:'MANUAL'})" [disabled]="busy">MANUAL</button>
+    <button (click)="run('setMode',{mode:'OFF'})" class="ig-stop">OFF</button>
+    <label>Giây tưới <input type="number" min="1" [max]="status?.max_manual_pump_duration_sec || 120" [(ngModel)]="duration"></label>
+    <button (click)="run('pumpOn',{duration_sec:duration})" [disabled]="busy || (status?.always_auto ? status?.pump_state || status?.command_pending : status?.mode !== 'MANUAL')">Bật bơm</button>
+    <button (click)="run('emergencyStop')" class="ig-stop">EMERGENCY STOP</button>
+  </div>
+  <h3>Hồ sơ cây trồng · rev {{revision}}</h3>
+  <div class="ig-actions">
+    <label>Cây <select [(ngModel)]="crop"><option *ngFor="let v of crops" [value]="v">{{v}}</option></select></label>
+    <label>Đất <select [(ngModel)]="soil"><option *ngFor="let v of soils" [value]="v">{{v}}</option></select></label>
+    <label>Giai đoạn <select [(ngModel)]="stage"><option *ngFor="let v of stages" [value]="v">{{v}}</option></select></label>
+    <button (click)="loadProfile()" [disabled]="busy">Nạp cấu hình</button>
+    <button (click)="saveProfile()" [disabled]="busy || !crop || !soil || !stage">Lưu cấu hình (OFF)</button>
+  </div>
+  <h3>Công thức tưới · rev {{formulaRevision}}</h3>
+  <p>V = S × h × max(0, p − 0.5) × k; t = V / Q</p>
+  <p>Đề xuất: {{status?.irrigation_calculated_liters | number:'1.0-3'}} L · {{status?.irrigation_calculated_sec | number:'1.0-2'}} s · Ngân sách đợt: {{status?.irrigation_planned_sec}} s · Chưa cấp lệnh: {{status?.irrigation_remaining_sec}} s</p>
+  <div class="ig-actions">
+    <button (click)="loadFormula()" [disabled]="busy">Nạp công thức</button>
+    <label>S (dm²) <input type="number" min="0.01" max="100000" step="any" [(ngModel)]="formula.area_dm2"></label>
+    <label>h (dm) <input type="number" min="0.01" max="100" step="any" [(ngModel)]="formula.depth_dm"></label>
+    <label>Q (L/s) <input type="number" min="0.0001" max="1000" step="any" [(ngModel)]="formula.flow_rate_lps"></label>
+    <label>k <input type="number" min="0" max="0.2" step="0.01" [(ngModel)]="formula.coefficient"></label>
+    <button (click)="saveFormula()" [disabled]="busy || formulaRevision === null">Lưu công thức (OFF)</button>
+  </div>
+  <h3>Edge AI · {{status?.ai_status || 'UNKNOWN'}}</h3>
+  <p>P(tưới): {{status?.ai_probability >= 0 ? (status?.ai_probability * 100).toFixed(2) + '%' : '—'}} · F1: {{status?.ai_f1 == null ? '—' : status?.ai_f1.toFixed(4)}} · Recall: {{status?.ai_recall == null ? '—' : status?.ai_recall.toFixed(4)}} · Mẫu: {{status?.ai_samples || '—'}}</p>
+  <div class="ig-actions">
+    <button (click)="run('sendNotification')" [disabled]="busy">Gửi thông báo</button>
+    <button (click)="run('syncNow')" [disabled]="busy">Đồng bộ ngay</button>
+    <button (click)="history()" [disabled]="busy">Lịch sử 40 mẫu</button>
+  </div>
+  <div *ngIf="localAdmin" class="ig-actions">
+    <button (click)="admin('retrainAI')" [disabled]="busy">Retrain AI</button>
+    <button (click)="admin('resetSafety')" [disabled]="busy">Reset safety (OFF)</button>
+  </div>
+  <h3>Báo cáo Sub-Node qua email</h3>
+  <p>{{report.email ? 'Địa chỉ nhận ' + report.email : 'Chưa có địa chỉ nhận được hiển thị'}}</p>
+  <div class="ig-actions">
+    <label>Email nhận <input type="email" [(ngModel)]="reportEmail"></label>
+    <button (click)="emailReport('getEmailReport')" [disabled]="busy">Xem đăng ký</button>
+    <button (click)="emailReport('setEmailReport')" [disabled]="busy || !reportEmail">Đăng ký</button>
+    <button (click)="emailReport('cancelEmailReport')" [disabled]="busy">Hủy nhận</button>
+  </div>
+  <p class="ig-message">{{message}}</p>
+  <details><summary>Biểu đồ 40 mẫu đo gần nhất (Gateway)</summary>
+    <div *ngFor="let c of charts" class="ig-chart"><b>{{c.name}}</b> · {{c.first}} → {{c.last}}
+      <svg viewBox="0 0 320 85" width="100%" height="85" role="img"><path d="M 5 5 V 80 H 315" stroke="#94a3b8" fill="none"></path><polyline [attr.points]="c.points" [attr.stroke]="c.color" stroke-width="2" fill="none"></polyline></svg>
+    </div>
+  </details>
+  <details><summary>Sự kiện mới nhất</summary><p *ngFor="let e of events">{{e.time}} · {{e.type}} · {{e.message}}</p></details>
+</div>

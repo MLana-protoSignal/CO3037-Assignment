@@ -1,0 +1,6 @@
+paho-mqtt==2.1.0
+pyserial==3.5
+PyYAML==6.0.2
+cryptography>=44,<49
+requests>=2.32,<3
+python-dotenv>=1.0,<2

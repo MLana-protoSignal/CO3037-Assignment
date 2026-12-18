@@ -1,0 +1,75 @@
+name: irrigation-gateway
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.22
+    restart: unless-stopped
+    user: "0:0"
+    entrypoint: ["/bin/sh", "/mosquitto/config/start.sh"]
+    environment:
+      MQTT_GATEWAY_PASSWORD: ${MQTT_GATEWAY_PASSWORD:?run setup first}
+      MQTT_BRIDGE_PASSWORD: ${MQTT_BRIDGE_PASSWORD:?run setup first}
+    volumes:
+      - ./mosquitto:/mosquitto/config:ro
+      - ./secrets/tls:/input:ro
+    ports: ["127.0.0.1:8883:8883"]
+    networks: [edge]
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: thingsboard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run setup first}
+    volumes: ["tb-db:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d thingsboard"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [database]
+  thingsboard-ce:
+    image: thingsboard/tb-node:4.3.1.8
+    restart: unless-stopped
+    environment:
+      TB_SERVICE_ID: tb-ce-node
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/thingsboard
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?run setup first}
+    depends_on:
+      postgres: {condition: service_healthy}
+    ports: ["127.0.0.1:8080:8080"]
+    networks: [platform, database]
+  gateway:
+    build: .
+    restart: unless-stopped
+    init: true
+    env_file:
+      - secrets/platform-tokens.env     # Access tokens and optional per-device MQTT credentials
+    environment:
+      MQTT_GATEWAY_PASSWORD: ${MQTT_GATEWAY_PASSWORD:?run setup first}
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "8883"
+      MQTT_CA: /cert/ca.crt
+      # The host .env selects the file mount below; Gateway reads THIS variable.
+      GATEWAY_CONFIG: /app/config/gateway.yaml
+    volumes:
+      - ${GATEWAY_CONFIG_FILE:-./config/gateway.yaml}:/app/config/gateway.yaml:ro
+      - ./datasets:/app/datasets:ro
+      - ./secrets/tls/ca.crt:/cert/ca.crt:ro
+      - gateway-data:/data
+    networks: [edge,platform]
+    depends_on: [mosquitto,thingsboard-ce]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,time; assert time.time()-os.stat('/tmp/gateway-health').st_mtime<15"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    stop_grace_period: 15s
+networks:
+  edge: {}
+  platform: {}
+  database: {internal: true}
+volumes:
+  tb-db: {}
+  gateway-data: {}
